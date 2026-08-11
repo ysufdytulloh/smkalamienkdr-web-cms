@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -9,174 +7,167 @@
     @apply scroll-smooth;
   }
   body {
-    @apply font-sans antialiased text-gray-800 bg-white;
+    @apply font-sans antialiased text-ink bg-white;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold leading-tight tracking-tight;
+    @apply font-display font-bold leading-[1.16] tracking-display text-ink;
+  }
+
+  /* Fokus papan tombol harus selalu terlihat */
+  :focus-visible {
+    @apply outline-none ring-2 ring-hijau-500 ring-offset-2 ring-offset-white rounded-sm;
+  }
+
+  ::selection {
+    @apply bg-kuning-500 text-ink;
+  }
+
+  [x-cloak] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
 
   /* ══════════════════════════════════════════════════════════════
-     COLOR ROLE MAP (Konsep A — Vokasi Lestari)
+     PERAN WARNA
      ──────────────────────────────────────────────────────────────
-     primary  (teal)   → Buttons, CTA, links, interactive
-     brand    (green)  → Identitas sekolah, section Program, nav aktif
-     accent   (gold)   → HIGHLIGHT SAJA: prestasi, achievement, badge emas
-     red      (red)    → Status error, notif, alert — dari pita logo
-     slate/gray        → Background sections, text body
+     hutan   → hero, blok gelap, judul
+     mint    → latar section (menggantikan putih polos)
+     kuning  → ajakan utama + coretan garis bawah heading
+     hijau   → tombol kedua, tautan, ikon centang
+     ink     → teks utama
+     muted   → keterangan
+     line    → garis tepi
+     pita    → status & peringatan saja
      ══════════════════════════════════════════════════════════════ */
 
+  /* ── Tombol: kapsul penuh ─────────────────────────── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-pill px-6 py-3 text-sm font-semibold
+           transition-colors duration-200 active:translate-y-px
+           disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-kuning { @apply btn bg-kuning-500 text-ink hover:bg-kuning-400; }
+  .btn-hijau  { @apply btn bg-hijau-500 text-white hover:bg-hijau-400; }
+  .btn-out    { @apply btn border border-line bg-white text-hutan-600 hover:bg-mint-50; }
+  .btn-ghost  { @apply btn border border-white/40 text-white hover:bg-white/10; }
+  .btn-teks   { @apply inline-flex items-center gap-1.5 text-sm font-semibold text-hijau-500 hover:text-hijau-600; }
+  .btn-sm     { @apply px-4 py-2 text-[13.5px]; }
 
-  /* ── Buttons ───────────────────────────────────────── */
-
-  /* primary = teal gradient — CTA utama */
-  .btn-primary {
-    @apply inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-glow transition-all hover:shadow-lg active:scale-[.98] focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2;
-    background: linear-gradient(135deg, #06b6d4 0%, #0e7490 100%);
+  /* ── Penanda pil ──────────────────────────────────── */
+  .tag {
+    @apply inline-block rounded-pill bg-mint-200 px-4 py-1.5 text-xs font-semibold text-hutan-600;
   }
-  .btn-primary:hover {
-    background: linear-gradient(135deg, #0891b2 0%, #155e75 100%);
+  .tag-terang {
+    @apply inline-block rounded-pill border border-white/20 bg-white/[0.14] px-4 py-1.5 text-xs font-semibold text-white;
   }
-
-  /* brand = forest green — identitas, profil, SPMB sukses */
-  .btn-brand {
-    @apply inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-green transition-all active:scale-[.98] focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2;
-    background: linear-gradient(135deg, #16a34a 0%, #0e6d35 100%);
+  .tag-kuning {
+    @apply inline-block rounded-pill bg-kuning-500 px-3 py-1 text-xs font-bold text-ink;
   }
-  .btn-brand:hover {
-    background: linear-gradient(135deg, #0e6d35 0%, #0a5229 100%);
-  }
-
-  /* accent = pure gold — highlight action, SPMB CTA, achievement */
-  .btn-accent {
-    @apply inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-gold transition-all active:scale-[.98] focus:outline-none focus:ring-2 focus:ring-accent-400 focus:ring-offset-2;
-    background: linear-gradient(135deg, #f5c518 0%, #d4a017 100%);
-  }
-  .btn-accent:hover {
-    background: linear-gradient(135deg, #d4a017 0%, #b8860b 100%);
+  .tag-status {
+    @apply inline-block rounded-pill bg-pita-50 px-3 py-1 text-xs font-semibold text-pita-700;
   }
 
-  /* red = vermillion — hapus, bahaya, konfirmasi destruktif */
-  .btn-red {
-    @apply inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-red transition-all active:scale-[.98] focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2;
-    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  /* ── Kartu ────────────────────────────────────────── */
+  .kartu {
+    @apply rounded-card border border-line bg-white shadow-card;
   }
-  .btn-red:hover {
-    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
-  }
-
-  /* outline variants */
-  .btn-outline {
-    @apply inline-flex items-center gap-2 rounded-xl border-2 border-primary-600 px-5 py-2.5 text-sm font-semibold text-primary-700 transition-all hover:bg-primary-50 active:scale-[.98];
-  }
-  .btn-outline-brand {
-    @apply inline-flex items-center gap-2 rounded-xl border-2 border-brand-700 px-5 py-2.5 text-sm font-semibold text-brand-700 transition-all hover:bg-brand-50 active:scale-[.98];
-  }
-  .btn-white {
-    @apply inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-gray-800 shadow-card transition-all hover:bg-gray-50 active:scale-[.98];
+  .kartu-angkat {
+    @apply kartu transition duration-200 hover:-translate-y-1 hover:shadow-lift;
   }
 
-
-  /* ── Cards ─────────────────────────────────────────── */
-  .card {
-    @apply rounded-2xl bg-white shadow-card ring-1 ring-gray-100 p-6;
-  }
-  .card-hover {
-    @apply card transition-all duration-300 hover:-translate-y-1 hover:shadow-soft hover:ring-primary-100;
-  }
-
-
-  /* ── Section Layout ────────────────────────────────── */
+  /* ── Tata letak section ───────────────────────────── */
+  /* z-10: menjaga isi tetap di atas gumpalan gradasi (.blob) yang ber-z-0 */
   .section {
-    @apply mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8;
+    @apply relative z-10 mx-auto max-w-container px-5 py-14 sm:px-8 lg:py-24;
   }
   .section-sm {
-    @apply mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8;
+    @apply relative z-10 mx-auto max-w-container px-5 py-10 sm:px-8;
+  }
+  /* Pembungkus section yang butuh gumpalan gradasi di belakangnya */
+  .zona {
+    @apply relative overflow-hidden;
   }
 
-
-  /* ── Badges ────────────────────────────────────────── */
-  .badge {
-    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
-  }
-  .badge-primary {
-    @apply badge bg-primary-100 text-primary-800;
-  }
-  .badge-brand {
-    @apply badge bg-brand-100 text-brand-800;
-  }
-  .badge-accent {
-    @apply badge bg-accent-100 text-accent-800;
-  }
-  .badge-red {
-    @apply badge bg-red-100 text-red-800;
-  }
-  .badge-gray {
-    @apply badge bg-gray-100 text-gray-600;
-  }
-
-
-  /* ── Inputs ────────────────────────────────────────── */
+  /* ── Isian form ───────────────────────────────────── */
   .input-field {
-    @apply block w-full rounded-xl border-gray-300 shadow-sm text-sm focus:border-primary-500 focus:ring-primary-500;
+    @apply block w-full rounded-xl border-line bg-white text-sm text-ink placeholder:text-muted/70
+           shadow-sm focus:border-hijau-500 focus:ring-hijau-500;
   }
+  .input-label { @apply mb-1.5 block text-sm font-medium text-ink; }
+  .input-error { @apply mt-1.5 text-xs font-medium text-pita-700; }
 
-
-  /* ── Section Header Pattern ────────────────────────── */
+  /* ── Baris berjalan (mitra, alumni) ───────────────── */
   /*
-   * Gunakan masing-masing section decorator sesuai perannya:
-   *   .section-tag-brand   → Program Keahlian, Profil, About
-   *   .section-tag-primary → Berita, Agenda, Galeri, Kontak
-   *   .section-tag-accent  → Prestasi, Akreditasi, Achievement
-   *   .section-tag-red     → Alert/Pengumuman penting (jarang)
-   */
-  .section-title {
-    @apply text-3xl font-bold text-gray-900 sm:text-4xl;
+     Isi baris digandakan dua kali di Blade; animasi menggeser tepat 50% lebar
+     sehingga sambungannya tak terlihat. Jeda saat disentuh/hover supaya pengguna
+     sempat membaca, dan berhenti total kalau pengguna meminta gerak minimum.
+  */
+  .marquee {
+    @apply relative flex overflow-hidden;
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
   }
-  .section-sub {
-    @apply mt-3 text-lg text-gray-500 max-w-2xl leading-relaxed;
+  .marquee-track {
+    @apply flex w-max shrink-0 items-stretch gap-4;
+    animation: marquee-geser 42s linear infinite;
+  }
+  .marquee-track-balik { animation-direction: reverse; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+
+  @keyframes marquee-geser {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none; }
+    .marquee { @apply overflow-x-auto; mask-image: none; -webkit-mask-image: none; }
   }
 
-  /* section tag = label kecil di atas section title */
-  .section-tag {
-    @apply inline-flex items-center gap-2 mb-3 text-xs font-bold uppercase tracking-widest;
+  /* ── Rangka isi (skeleton) untuk slot foto yang belum diisi ── */
+  .rangka {
+    @apply relative overflow-hidden bg-mint-200;
   }
-  .section-tag-brand {
-    @apply section-tag text-brand-600;
+  .rangka::after {
+    content: "";
+    @apply absolute inset-0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    animation: rangka-kilat 1.9s ease-in-out infinite;
   }
-  .section-tag-primary {
-    @apply section-tag text-primary-600;
+  @keyframes rangka-kilat {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(100%); }
   }
-  .section-tag-accent {
-    @apply section-tag text-accent-600;
-  }
-  .section-tag-red {
-    @apply section-tag text-red-600;
-  }
-
-  /* line decorator untuk section-tag (kiri/kanan garis) */
-  .tag-line-brand {
-    @apply w-4 h-px bg-brand-400;
-  }
-  .tag-line-primary {
-    @apply w-4 h-px bg-primary-400;
-  }
-  .tag-line-accent {
-    @apply w-4 h-px bg-accent-400;
+  @media (prefers-reduced-motion: reduce) {
+    .rangka::after { animation: none; }
   }
 
+  /* ── Isi artikel dari editor ──────────────────────── */
+  .prose-content {
+    @apply prose prose-neutral max-w-none
+           prose-headings:font-display prose-headings:text-ink
+           prose-a:text-hijau-500 prose-a:no-underline hover:prose-a:underline
+           prose-strong:text-ink prose-img:rounded-card;
+  }
+}
 
-  /* ── Status / SPMB Specific ────────────────────────── */
-  .status-open {
-    @apply inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold tracking-wider uppercase text-emerald-400 bg-emerald-950/40 border border-emerald-800/60;
-  }
-  .status-closed {
-    @apply inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold tracking-wider uppercase text-accent-400 bg-accent-950/40 border border-accent-800/60;
-  }
-  .status-dot {
-    @apply w-2 h-2 rounded-full animate-pulse;
-  }
+@layer utilities {
+  /* Gumpalan gradasi ambient — dipakai lewat komponen x-blob.
+     z-index 0 (bukan negatif): induknya punya latar solid, jadi z-index negatif
+     akan menempatkan gumpalan DI BELAKANG latar itu dan hilang sama sekali.
+     Isi section diberi z-10 lewat .section supaya tetap di atas gumpalan. */
+  .blob { @apply pointer-events-none absolute z-0 rounded-full blur-[70px]; }
 
+  /* Angka sejajar rapi di kolom */
+  .angka { font-variant-numeric: tabular-nums; }
 }

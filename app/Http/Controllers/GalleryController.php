@@ -8,6 +8,11 @@ class GalleryController extends Controller
 {
     public function __invoke()
     {
+        $this->seo(
+            'Galeri Kegiatan',
+            'Dokumentasi kegiatan belajar, praktik di bengkel dan laboratorium, serta acara SMK Al-Amien Kediri.',
+        );
+
         $galleries = Gallery::where('is_active', true)
             ->orderBy('order')
             ->get()

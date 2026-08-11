@@ -3,14 +3,28 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     use HasApiTokens, HasFactory, Notifiable;
+
+    /**
+     * Panel dikunci di sini, bukan di router: Filament\Http\Middleware\Authenticate
+     * hanya menerapkan pemeriksaan is_admin kalau model mengimplementasikan
+     * FilamentUser. Tanpa interface ini, Filament jatuh ke perilaku bawaan yang
+     * meloloskan siapa saja saat APP_ENV=local — celah yang tidak boleh terbawa
+     * ke lingkungan produksi.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->is_admin;
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -41,5 +55,9 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'is_admin' => 'boolean',
     ];
+
+    // is_admin sengaja tidak masuk $fillable — hanya diubah lewat perintah
+    // `spmb:admin` (Batch 4), bukan lewat form mana pun.
 }

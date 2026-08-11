@@ -3,23 +3,29 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\AcademicYearResource\Pages;
+use App\Filament\Resources\AcademicYearResource\RelationManagers;
 use App\Models\AcademicYear;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 
 class AcademicYearResource extends Resource
 {
     protected static ?string $model = AcademicYear::class;
+
     // protected static ?string $navigationIcon    = 'heroicon-o-calendar-days';
-    protected static ?string $navigationGroup   = 'Master Data';
-    protected static ?string $navigationLabel   = 'Tahun Ajaran';
-    protected static ?string $modelLabel        = 'Tahun Ajaran';
-    protected static ?string $pluralModelLabel  = 'Tahun Ajaran';
-    protected static ?int    $navigationSort    = 1;
+    protected static ?string $navigationGroup = 'Master Data';
+
+    protected static ?string $navigationLabel = 'Tahun Ajaran';
+
+    protected static ?string $modelLabel = 'Tahun Ajaran';
+
+    protected static ?string $pluralModelLabel = 'Tahun Ajaran';
+
+    protected static ?int $navigationSort = 1;
 
     public static function form(Form $form): Form
     {
@@ -125,7 +131,7 @@ class AcademicYearResource extends Resource
                     ->badge()
                     ->state(fn (AcademicYear $record): string => $record->is_active ? 'AKTIF' : 'TIDAK AKTIF')
                     ->color(fn (string $state): string => match ($state) {
-                        'AKTIF'       => 'success', // Badge Hijau Tebal
+                        'AKTIF' => 'success', // Badge Hijau Tebal
                         'TIDAK AKTIF' => 'gray',    // Badge Abu-abu Tebal
                     }),
 
@@ -137,7 +143,7 @@ class AcademicYearResource extends Resource
                     ->state(fn (AcademicYear $record): string => $record->spmb_open ? 'SPMB DIBUKA' : 'TERTUTUP')
                     ->color(fn (string $state): string => match ($state) {
                         'SPMB DIBUKA' => 'success', // Badge Hijau Tebal
-                        'TERTUTUP'    => 'danger',  // Badge Merah Tebal
+                        'TERTUTUP' => 'danger',  // Badge Merah Tebal
                     }),
 
                 TextColumn::make('registrants_count')
@@ -146,14 +152,50 @@ class AcademicYearResource extends Resource
                     ->badge()
                     ->color('primary')
                     ->alignCenter(),
+
+                TextColumn::make('locked_at')
+                    ->label('Kunci')
+                    ->alignCenter()
+                    ->badge()
+                    ->state(fn (AcademicYear $record): string => $record->terkunci() ? 'TERKUNCI' : 'TERBUKA')
+                    ->color(fn (string $state): string => $state === 'TERKUNCI' ? 'warning' : 'gray'),
             ])
             ->defaultSort('created_at', 'desc')
             ->actions([
+                // Tahun terkunci hanya-baca: dikunci lewat data, bukan lewat UI —
+                // lihat AcademicYear::booted(), Registrant::booted(), dan
+                // RegistrantDocument::booted(). Tombol ini dua langkah sebelum
+                // penjagaan itu, supaya membuka/mengunci selalu jadi tindakan sadar.
+                Tables\Actions\Action::make('kunci')
+                    ->label('Kunci tahun')
+                    ->button()
+                    ->color('warning')
+                    ->icon('heroicon-m-lock-closed')
+                    ->visible(fn (AcademicYear $record) => ! $record->terkunci())
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (AcademicYear $record) => "Kunci tahun ajaran {$record->name}?")
+                    ->modalDescription('Seluruh pendaftar pada tahun ini akan menjadi hanya-baca: tidak bisa diubah, dihapus, atau ditambahkan berkas sampai kuncinya dibuka kembali.')
+                    ->modalSubmitActionLabel('Ya, kunci')
+                    ->action(fn (AcademicYear $record) => $record->update(['locked_at' => now()])),
+
+                Tables\Actions\Action::make('bukaKunci')
+                    ->label('Buka kunci')
+                    ->button()
+                    ->color('gray')
+                    ->icon('heroicon-m-lock-open')
+                    ->visible(fn (AcademicYear $record) => $record->terkunci())
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (AcademicYear $record) => "Buka kunci tahun ajaran {$record->name}?")
+                    ->modalDescription('Data pendaftar tahun ini bisa diubah dan dihapus lagi setelah kuncinya dibuka.')
+                    ->modalSubmitActionLabel('Ya, buka')
+                    ->action(fn (AcademicYear $record) => $record->update(['locked_at' => null])),
+
                 Tables\Actions\DeleteAction::make()
                     ->label('Hapus')
                     ->button()
                     ->color('danger')
                     ->icon('heroicon-m-trash')
+                    ->visible(fn (AcademicYear $record) => ! $record->terkunci())
                     ->requiresConfirmation(),
             ])
             ->bulkActions([
@@ -161,14 +203,19 @@ class AcademicYearResource extends Resource
             ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [
+            RelationManagers\RegistrationWavesRelationManager::class,
+        ];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListAcademicYears::route('/'),
+            'index' => Pages\ListAcademicYears::route('/'),
             'create' => Pages\CreateAcademicYear::route('/create'),
-            'edit'   => Pages\EditAcademicYear::route('/{record}/edit'),
+            'edit' => Pages\EditAcademicYear::route('/{record}/edit'),
         ];
     }
 }

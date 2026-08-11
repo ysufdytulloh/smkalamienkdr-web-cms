@@ -6,23 +6,136 @@ use App\Filament\Resources\RegistrantResource\Pages;
 use App\Models\AcademicYear;
 use App\Models\Program;
 use App\Models\Registrant;
+use App\Models\SiteSetting;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Table;
 use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Table;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 class RegistrantResource extends Resource
 {
     protected static ?string $model = Registrant::class;
-    
+
+    /**
+     * Peta nama field form ke nilai kolom `type` pada tabel registrant_documents.
+     * Sengaja identik dengan SpmbController::DOC_TYPES supaya berkas yang diunggah
+     * petugas dan yang diunggah calon siswa tersimpan di tempat yang sama.
+     */
+    public const DOC_TYPES = [
+        'doc_akta' => 'akta',
+        'doc_kk' => 'kk',
+        'doc_ktp_ortu' => 'ktp_ortu',
+        'doc_foto' => 'foto',
+        'doc_skl' => 'skl',
+        'doc_dtks' => 'dtks',
+    ];
+
+    /** Field yang boleh berisi lebih dari satu berkas. */
+    public const DOC_MULTIPLE = ['doc_dtks'];
+
     // protected static ?string $navigationIcon   = 'heroicon-o-users';
-    protected static ?string $navigationGroup  = 'Manajemen SPMB';
-    protected static ?string $navigationLabel  = 'Data Pendaftar';
-    protected static ?string $modelLabel       = 'Pendaftar';
+    protected static ?string $navigationGroup = 'Manajemen SPMB';
+
+    protected static ?string $navigationLabel = 'Data Pendaftar';
+
+    protected static ?string $modelLabel = 'Pendaftar';
+
     protected static ?string $pluralModelLabel = 'Data Pendaftar';
-    protected static ?int    $navigationSort   = 1;
+
+    protected static ?int $navigationSort = 1;
+
+    /**
+     * Satu kolom unggah berkas verifikasi.
+     *
+     * Berkas pendaftar tidak disimpan sebagai kolom di tabel `registrants`, melainkan
+     * sebagai baris di `registrant_documents`. Field doc_* di sini hanya perantara:
+     * diisi ulang saat form dimuat (mutateFormDataBeforeFill) dan dipindahkan ke relasi
+     * setelah record tersimpan (afterCreate/afterSave) oleh halaman Create/Edit.
+     */
+    protected static function berkas(string $field, string $label): Forms\Components\FileUpload
+    {
+        $type = static::DOC_TYPES[$field];
+
+        return Forms\Components\FileUpload::make($field)
+            ->label($label)
+            ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])
+            ->maxSize(1024)
+            ->disk('spmb')
+            // Disk 'spmb' bertipe private dan disk 'local' tidak mendukung temporaryUrl().
+            // ->previewable(false) mencegah Filament mencoba menampilkan thumbnail lewat
+            // URL yang toh tidak akan pernah bisa diakses — berkas tetap terunggah dan
+            // tercatat normal, hanya pratinjaunya diganti nama berkas saja.
+            ->visibility('private')
+            ->previewable(false)
+            // Folder mengikuti pola formulir publik: spmb/{tahun ajaran}/{kode pendaftaran}.
+            // Saat petugas membuat pendaftar baru, kode belum ada, jadi berkas ditampung
+            // di folder khusus agar tetap rapi dan mudah ditelusuri.
+            ->directory(fn (?Registrant $record) => $record?->registration_code
+                ? 'spmb/'.($record->academicYear?->name ?? 'lainnya').'/'.$record->registration_code
+                : 'spmb/unggahan-petugas/'.now()->format('Y-m'))
+            ->getUploadedFileNameForStorageUsing(
+                fn ($file, ?Registrant $record) => Str::slug($record?->nama_lengkap ?: 'pendaftar')
+                    .'-'.$type
+                    .(in_array($field, static::DOC_MULTIPLE, true) ? '-'.Str::lower(Str::random(5)) : '')
+                    .'.'.$file->getClientOriginalExtension()
+            )
+            ->columnSpan(1);
+    }
+
+    /** Isi field doc_* pada form dari relasi documents milik pendaftar. */
+    public static function isiBerkasKeForm(Registrant $record, array $data): array
+    {
+        $perType = $record->documents()->get()->groupBy('type');
+
+        foreach (static::DOC_TYPES as $field => $type) {
+            $paths = $perType->get($type)?->pluck('file_path')->values()->all() ?? [];
+
+            $data[$field] = in_array($field, static::DOC_MULTIPLE, true)
+                ? $paths
+                : ($paths[0] ?? null);
+        }
+
+        return $data;
+    }
+
+    /** Buang key doc_* dari data yang akan diteruskan ke model (bukan kolom tabel). */
+    public static function pisahkanBerkas(array $data): array
+    {
+        return Arr::except($data, array_keys(static::DOC_TYPES));
+    }
+
+    /** Simpan path hasil unggah ke registrant_documents; berkas yang dilepas ikut dihapus. */
+    public static function simpanBerkasDariForm(Registrant $record, array $data): void
+    {
+        foreach (static::DOC_TYPES as $field => $type) {
+            if (! array_key_exists($field, $data)) {
+                continue;
+            }
+
+            $paths = array_values(array_filter(Arr::wrap($data[$field])));
+
+            foreach ($record->documents()->where('type', $type)->get() as $lama) {
+                if (! in_array($lama->file_path, $paths, true)) {
+                    Storage::disk('spmb')->delete($lama->file_path);
+                    $lama->delete();
+                }
+            }
+
+            foreach ($paths as $path) {
+                $record->documents()->firstOrCreate(
+                    ['type' => $type, 'file_path' => $path],
+                    ['original_name' => basename($path)],
+                );
+            }
+        }
+    }
 
     public static function form(Form $form): Form
     {
@@ -69,6 +182,11 @@ class RegistrantResource extends Resource
                             ->label('Tempat Lahir')
                             ->required()
                             ->maxLength(50)
+                            // Model tetap mengubah ke huruf kapital saat disimpan; ini hanya
+                            // supaya tampilan saat mengetik sama dengan yang nanti tersimpan.
+                            ->extraInputAttributes([
+                                'oninput' => 'this.value = this.value.toUpperCase()',
+                            ])
                             ->columnSpan(1),
 
                         Forms\Components\DatePicker::make('tanggal_lahir')
@@ -169,7 +287,7 @@ class RegistrantResource extends Resource
 
                                 Forms\Components\Select::make('pendidikan_ibu')
                                     ->label('Pendidikan Ibu')
-                                    ->options(['SD'=>'SD','SMP'=>'SMP','SMA'=>'SMA','D3'=>'D3','S1'=>'S1','S2'=>'S2','S3'=>'S3'])
+                                    ->options(['SD' => 'SD', 'SMP' => 'SMP', 'SMA' => 'SMA', 'D3' => 'D3', 'S1' => 'S1', 'S2' => 'S2', 'S3' => 'S3'])
                                     ->placeholder('Pilih salah satu opsi')
                                     ->columnSpan(1),
 
@@ -200,7 +318,7 @@ class RegistrantResource extends Resource
 
                                 Forms\Components\Select::make('pendidikan_ayah')
                                     ->label('Pendidikan Ayah')
-                                    ->options(['SD'=>'SD','SMP'=>'SMP','SMA'=>'SMA','D3'=>'D3','S1'=>'S1','S2'=>'S2','S3'=>'S3'])
+                                    ->options(['SD' => 'SD', 'SMP' => 'SMP', 'SMA' => 'SMA', 'D3' => 'D3', 'S1' => 'S1', 'S2' => 'S2', 'S3' => 'S3'])
                                     ->placeholder('Pilih salah satu opsi')
                                     ->columnSpan(1),
 
@@ -222,10 +340,10 @@ class RegistrantResource extends Resource
                         Forms\Components\Select::make('penghasilan_ortu')
                             ->label('Penghasilan Orang Tua')
                             ->options([
-                                '<500rb'    => 'Di bawah Rp 500.000',
+                                '<500rb' => 'Di bawah Rp 500.000',
                                 '500rb-1jt' => 'Rp 500.000 – Rp 1.000.000',
-                                '1jt-3jt'   => 'Rp 1.000.000 – Rp 3.000.000',
-                                '>3jt'      => 'Di atas Rp 3.000.000',
+                                '1jt-3jt' => 'Rp 1.000.000 – Rp 3.000.000',
+                                '>3jt' => 'Di atas Rp 3.000.000',
                             ])
                             ->placeholder('Pilih salah satu opsi')
                             ->columnSpan(1),
@@ -242,64 +360,19 @@ class RegistrantResource extends Resource
                     ->icon('heroicon-o-document-check')
                     ->schema([
                         Forms\Components\Section::make('Verifikasi Berkas Pendaftaran')
-                            ->description('Preview dokumen akan tampil otomatis. Jika berkas buram/salah, Anda dapat langsung mengunggah file pengganti di bawah masing-masing preview.')
+                            ->description('Berkas yang diunggah calon siswa lewat formulir SPMB online langsung tampil di sini. Jika ada yang buram atau salah, unggah file pengganti — file lama otomatis dihapus.')
                             ->schema([
-                                Forms\Components\FileUpload::make('doc_akta')
-                                    ->label('1. AKTA KELAHIRAN')
-                                    ->helperText('Belum ada file yang diunggah.')
-                                    ->acceptedFileTypes(['image/jpeg','image/png','application/pdf'])
-                                    ->maxSize(1024)
-                                    ->disk('public')
-                                    ->directory('spmb/akta')
-                                    ->columnSpan(1),
-
-                                Forms\Components\FileUpload::make('doc_kk')
-                                    ->label('2. KARTU KELUARGA')
-                                    ->helperText('Belum ada file yang diunggah.')
-                                    ->acceptedFileTypes(['image/jpeg','image/png','application/pdf'])
-                                    ->maxSize(1024)
-                                    ->disk('public')
-                                    ->directory('spmb/kk')
-                                    ->columnSpan(1),
-
-                                Forms\Components\FileUpload::make('doc_ktp_ortu')
-                                    ->label('3. KTP ORANG TUA')
-                                    ->helperText('Belum ada file yang diunggah.')
-                                    ->acceptedFileTypes(['image/jpeg','image/png','application/pdf'])
-                                    ->maxSize(1024)
-                                    ->disk('public')
-                                    ->directory('spmb/ktp-ortu')
-                                    ->columnSpan(1),
-
-                                Forms\Components\FileUpload::make('doc_foto')
-                                    ->label('4. PAS PHOTO')
-                                    ->helperText('Belum ada file yang diunggah.')
+                                static::berkas('doc_akta', '1. AKTA KELAHIRAN'),
+                                static::berkas('doc_kk', '2. KARTU KELUARGA'),
+                                static::berkas('doc_ktp_ortu', '3. KTP ORANG TUA'),
+                                static::berkas('doc_foto', '4. PAS PHOTO')
                                     ->image()
-                                    ->acceptedFileTypes(['image/jpeg','image/png'])
-                                    ->maxSize(1024)
-                                    ->disk('public')
-                                    ->directory('spmb/foto')
-                                    ->columnSpan(1),
-
-                                Forms\Components\FileUpload::make('doc_skl')
-                                    ->label('5. SKL (Surat Keterangan Lulus)')
-                                    ->helperText('Belum ada file yang diunggah.')
-                                    ->acceptedFileTypes(['image/jpeg','image/png','application/pdf'])
-                                    ->maxSize(1024)
-                                    ->disk('public')
-                                    ->directory('spmb/skl')
-                                    ->columnSpan(1),
-
-                                Forms\Components\FileUpload::make('doc_dtks')
-                                    ->label('6. SCAN KIP/PKH (Jika Ada)')
-                                    ->helperText('Opsional. Maks. 5 file.')
-                                    ->acceptedFileTypes(['image/jpeg','image/png','application/pdf'])
-                                    ->maxSize(1024)
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png']),
+                                static::berkas('doc_skl', '5. SKL (Surat Keterangan Lulus)'),
+                                static::berkas('doc_dtks', '6. SCAN KIP/PKH (Jika Ada)')
+                                    ->helperText('Opsional. Maks. 5 file. Dipakai untuk pertimbangan keringanan biaya.')
                                     ->multiple()
-                                    ->maxFiles(5)
-                                    ->disk('public')
-                                    ->directory('spmb/dtks')
-                                    ->columnSpan(1),
+                                    ->maxFiles(5),
                             ])
                             ->columns(2),
                     ]),
@@ -365,11 +438,41 @@ class RegistrantResource extends Resource
                             ])
                             ->columns(3)
                             ->columnSpanFull(),
+
+                        // Riwayat perubahan status — dicatat otomatis oleh
+                        // App\Observers\RegistrantObserver setiap kali kolom status
+                        // berubah, bukan diisi manual. Lihat spesifikasi §2.2.
+                        Forms\Components\Placeholder::make('riwayat_status')
+                            ->label('Riwayat Perubahan Status')
+                            ->content(function (?Registrant $record) {
+                                if (! $record) {
+                                    return '-';
+                                }
+
+                                $logs = $record->statusLogs()->with('user')->get();
+                                if ($logs->isEmpty()) {
+                                    return 'Belum ada perubahan status.';
+                                }
+
+                                $baris = $logs->map(function ($log) {
+                                    $dari = Registrant::statusOptions()[$log->dari] ?? ($log->dari ?? '(baru dibuat)');
+                                    $ke = Registrant::statusOptions()[$log->ke] ?? $log->ke;
+                                    $oleh = $log->user?->name ?? 'Sistem';
+                                    $waktu = $log->created_at?->format('d M Y H:i');
+
+                                    return "{$dari} → {$ke} oleh {$oleh}, {$waktu}";
+                                });
+
+                                return new HtmlString(
+                                    $baris->map(fn ($b) => '<div>'.e($b).'</div>')->implode('')
+                                );
+                            })
+                            ->columnSpanFull(),
                     ])->columns(3),
 
             ])
-            ->columnSpanFull()
-            ->skippable(),
+                ->columnSpanFull()
+                ->skippable(),
         ]);
     }
 
@@ -393,6 +496,15 @@ class RegistrantResource extends Resource
                     ->badge()
                     ->color('gray'),
 
+                Tables\Columns\IconColumn::make('academicYear.locked_at')
+                    ->label('Kunci')
+                    ->alignCenter()
+                    ->icon(fn ($record) => $record->academicYear?->terkunci() ? 'heroicon-m-lock-closed' : null)
+                    ->color('warning')
+                    ->tooltip(fn ($record) => $record->academicYear?->terkunci()
+                        ? "Tahun {$record->academicYear->name} terkunci — hanya-baca"
+                        : null),
+
                 Tables\Columns\TextColumn::make('program.code')
                     ->label('Jurusan')
                     ->badge()
@@ -409,11 +521,11 @@ class RegistrantResource extends Resource
                     ->label('Status')
                     ->badge()
                     ->color(fn ($state) => match ($state) {
-                        'pending'  => 'warning',
+                        'pending' => 'warning',
                         'verified' => 'info',
                         'accepted' => 'success',
                         'rejected' => 'danger',
-                        default    => 'gray',
+                        default => 'gray',
                     })
                     ->formatStateUsing(fn ($state) => Registrant::statusOptions()[$state] ?? $state),
 
@@ -426,6 +538,7 @@ class RegistrantResource extends Resource
                 Tables\Filters\SelectFilter::make('academic_year_id')
                     ->label('Tahun Ajaran')
                     ->options(fn () => AcademicYear::orderByDesc('name')->pluck('name', 'id'))
+                    ->default(fn () => AcademicYear::where('is_active', true)->value('id'))
                     ->placeholder('Semua'),
 
                 Tables\Filters\SelectFilter::make('program_id')
@@ -447,29 +560,52 @@ class RegistrantResource extends Resource
             ->filtersFormColumns(4)
             ->actions([
                 Tables\Actions\ActionGroup::make([
+                    // ViewAction dibiarkan selalu tampil — melihat data pendaftar dari
+                    // tahun terkunci tetap sah, hanya mengubahnya yang ditolak.
                     Tables\Actions\ViewAction::make(),
-                    Tables\Actions\EditAction::make(),
+                    Tables\Actions\EditAction::make()
+                        ->visible(fn ($record) => ! $record->academicYear?->terkunci()),
+                    // Mencetak bukan mengubah data — sengaja tidak disembunyikan untuk
+                    // pendaftar tahun terkunci, konsisten dengan ViewAction di atas.
+                    Tables\Actions\Action::make('cetakFormulir')
+                        ->label('Cetak Formulir')
+                        ->icon('heroicon-o-document-text')
+                        ->color('gray')
+                        ->action(function (Registrant $record) {
+                            $pdf = Pdf::loadView('spmb.cetak.formulir-pendaftaran', [
+                                'p' => $record,
+                                'namaSekolah' => SiteSetting::get('nama_sekolah', 'SMK Al-Amien Kediri'),
+                                'alamatSekolah' => SiteSetting::get('address'),
+                            ])->setPaper('a4', 'portrait');
+
+                            return response()->streamDownload(
+                                fn () => print ($pdf->output()),
+                                'formulir-'.$record->registration_code.'.pdf',
+                                ['Content-Type' => 'application/pdf'],
+                            );
+                        }),
                     Tables\Actions\Action::make('verify')
                         ->label('Tandai Terverifikasi')
                         ->icon('heroicon-o-check-circle')
                         ->color('info')
-                        ->visible(fn ($record) => $record->status === 'pending')
+                        ->visible(fn ($record) => $record->status === 'pending' && ! $record->academicYear?->terkunci())
                         ->requiresConfirmation()
                         ->action(fn ($record) => $record->update([
-                            'status'      => 'verified',
+                            'status' => 'verified',
                             'verified_at' => now(),
                         ])),
                     Tables\Actions\Action::make('accept')
                         ->label('Tandai Diterima')
                         ->icon('heroicon-o-check-badge')
                         ->color('success')
-                        ->visible(fn ($record) => $record->status === 'verified')
+                        ->visible(fn ($record) => $record->status === 'verified' && ! $record->academicYear?->terkunci())
                         ->requiresConfirmation()
                         ->action(fn ($record) => $record->update([
-                            'status'      => 'accepted',
+                            'status' => 'accepted',
                             'accepted_at' => now(),
                         ])),
-                    Tables\Actions\DeleteAction::make(),
+                    Tables\Actions\DeleteAction::make()
+                        ->visible(fn ($record) => ! $record->academicYear?->terkunci()),
                 ]),
             ])
             ->bulkActions([
@@ -482,15 +618,18 @@ class RegistrantResource extends Resource
             ->emptyStateIcon('heroicon-o-x-circle');
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListRegistrants::route('/'),
+            'index' => Pages\ListRegistrants::route('/'),
             'create' => Pages\CreateRegistrant::route('/create'),
-            'edit'   => Pages\EditRegistrant::route('/{record}/edit'),
-            'view'   => Pages\ViewRegistrant::route('/{record}'),
+            'edit' => Pages\EditRegistrant::route('/{record}/edit'),
+            'view' => Pages\ViewRegistrant::route('/{record}'),
         ];
     }
 

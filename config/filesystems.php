@@ -44,6 +44,22 @@ return [
             'throw' => false,
         ],
 
+        // Dokumen pendaftar SPMB (KK, akta, KTP orang tua, dsb). Sengaja bukan disk
+        // 'public': berkas ini tidak pernah ditampilkan di halaman publik, jadi tidak
+        // ada alasan berada di jalur yang bisa diakses lewat URL langsung. Tidak
+        // butuh symlink storage:link, dan tidak ada opsi 'url' karena memang tidak
+        // boleh dibuka lewat browser — hanya lewat rute admin.berkas-pendaftar yang
+        // dijaga login (lihat routes/web.php).
+        // 'throw' => true supaya kegagalan tulis melempar exception yang bisa
+        // ditangkap SpmbController::store() untuk membatalkan transaksi, bukan diam-diam
+        // mengembalikan false.
+        'spmb' => [
+            'driver' => 'local',
+            'root' => storage_path('app/spmb'),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

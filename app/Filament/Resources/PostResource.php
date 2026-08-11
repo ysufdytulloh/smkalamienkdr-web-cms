@@ -15,12 +15,18 @@ use Illuminate\Support\Str;
 class PostResource extends Resource
 {
     protected static ?string $model = Post::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-newspaper';
-    protected static ?string $navigationGroup  = 'CMS Web Sekolah';
-    protected static ?string $navigationLabel  = 'Berita & Artikel';
-    protected static ?string $modelLabel       = 'Artikel';
+
+    protected static ?string $navigationIcon = 'heroicon-o-newspaper';
+
+    protected static ?string $navigationGroup = 'CMS Web Sekolah';
+
+    protected static ?string $navigationLabel = 'Berita & Artikel';
+
+    protected static ?string $modelLabel = 'Artikel';
+
     protected static ?string $pluralModelLabel = 'Berita & Artikel';
-    protected static ?int    $navigationSort   = 7;
+
+    protected static ?int $navigationSort = 7;
 
     public static function form(Form $form): Form
     {
@@ -33,8 +39,7 @@ class PostResource extends Resource
                             ->required()
                             ->maxLength(200)
                             ->live(onBlur: true)
-                            ->afterStateUpdated(fn ($state, Forms\Set $set) =>
-                                $set('slug', Str::slug($state))
+                            ->afterStateUpdated(fn ($state, Forms\Set $set) => $set('slug', Str::slug($state))
                             )
                             ->columnSpanFull(),
 
@@ -64,10 +69,10 @@ class PostResource extends Resource
                             ->label('Isi Artikel')
                             ->required()
                             ->toolbarButtons([
-                                'bold','italic','underline','strike',
-                                'link','h2','h3','blockquote',
-                                'bulletList','orderedList',
-                                'attachFiles','undo','redo',
+                                'bold', 'italic', 'underline', 'strike',
+                                'link', 'h2', 'h3', 'blockquote',
+                                'bulletList', 'orderedList',
+                                'attachFiles', 'undo', 'redo',
                             ])
                             ->fileAttachmentsDisk('public')
                             ->fileAttachmentsDirectory('posts/attachments')
@@ -100,6 +105,7 @@ class PostResource extends Resource
                     ->schema([
                         Forms\Components\TextInput::make('meta_title')
                             ->label('Meta Title')
+                            ->helperText('Judul untuk tab peramban dan hasil pencarian. Cukup nama halamannya — "| SMK Al-Amien Kediri" ditambahkan otomatis.')
                             ->maxLength(60),
                         Forms\Components\Textarea::make('meta_description')
                             ->label('Meta Description')
@@ -163,14 +169,17 @@ class PostResource extends Resource
             ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListPosts::route('/'),
+            'index' => Pages\ListPosts::route('/'),
             'create' => Pages\CreatePost::route('/create'),
-            'edit'   => Pages\EditPost::route('/{record}/edit'),
+            'edit' => Pages\EditPost::route('/{record}/edit'),
         ];
     }
 }

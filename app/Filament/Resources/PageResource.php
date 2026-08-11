@@ -14,12 +14,18 @@ use Illuminate\Support\Str;
 class PageResource extends Resource
 {
     protected static ?string $model = Page::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-document-text';
-    protected static ?string $navigationGroup  = 'CMS Web Sekolah';
-    protected static ?string $navigationLabel  = 'Halaman Statis';
-    protected static ?string $modelLabel       = 'Halaman';
+
+    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+
+    protected static ?string $navigationGroup = 'CMS Web Sekolah';
+
+    protected static ?string $navigationLabel = 'Halaman Statis';
+
+    protected static ?string $modelLabel = 'Halaman';
+
     protected static ?string $pluralModelLabel = 'Halaman Statis';
-    protected static ?int    $navigationSort   = 12;
+
+    protected static ?int $navigationSort = 12;
 
     public static function form(Form $form): Form
     {
@@ -32,8 +38,7 @@ class PageResource extends Resource
                             ->required()
                             ->maxLength(200)
                             ->live(onBlur: true)
-                            ->afterStateUpdated(fn ($state, Forms\Set $set) =>
-                                $set('slug', Str::slug($state))
+                            ->afterStateUpdated(fn ($state, Forms\Set $set) => $set('slug', Str::slug($state))
                             )
                             ->columnSpanFull(),
 
@@ -46,9 +51,9 @@ class PageResource extends Resource
                         Forms\Components\RichEditor::make('content')
                             ->label('Isi Halaman')
                             ->toolbarButtons([
-                                'bold','italic','underline','strike',
-                                'link','h2','h3','blockquote',
-                                'bulletList','orderedList','undo','redo',
+                                'bold', 'italic', 'underline', 'strike',
+                                'link', 'h2', 'h3', 'blockquote',
+                                'bulletList', 'orderedList', 'undo', 'redo',
                             ])
                             ->columnSpanFull(),
                     ]),
@@ -66,6 +71,7 @@ class PageResource extends Resource
                     ->schema([
                         Forms\Components\TextInput::make('meta_title')
                             ->label('Meta Title')
+                            ->helperText('Judul untuk tab peramban dan hasil pencarian. Cukup nama halamannya — "| SMK Al-Amien Kediri" ditambahkan otomatis.')
                             ->maxLength(60),
                         Forms\Components\Textarea::make('meta_description')
                             ->label('Meta Description')
@@ -114,14 +120,17 @@ class PageResource extends Resource
             ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListPages::route('/'),
+            'index' => Pages\ListPages::route('/'),
             'create' => Pages\CreatePage::route('/create'),
-            'edit'   => Pages\EditPage::route('/{record}/edit'),
+            'edit' => Pages\EditPage::route('/{record}/edit'),
         ];
     }
 }
