@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
-// Konsep A: Vokasi Lestari — Tweak hex, role allocation baru
-// Tidak perlu rename class di blade — langsung ganti hex saja
+// Sistem desain SMK Al-Amien.
+// Hijau hutan sebagai identitas, mint sebagai latar section (bukan putih polos),
+// kuning sebagai ajakan utama, hijau sebagai tombol kedua.
 export default {
   content: [
     "./resources/**/*.blade.php",
@@ -11,87 +12,76 @@ export default {
   theme: {
     extend: {
       colors: {
-        // PRIMARY: Ocean Teal — Buttons, CTA, Interactive
-        primary: {
-          50: "#ecfeff",
-          100: "#cffafe",
-          200: "#a5f3fc",
-          300: "#67e8f9",
-          400: "#22d3ee",
-          500: "#06b6d4",
-          600: "#0891b2",
-          700: "#0e7490",
-          800: "#155e75",
-          900: "#164e63",
-          950: "#083344"
+        // HUTAN — identitas: hero, blok gelap, judul
+        hutan: {
+          500: "#12583E",
+          600: "#0F4C36",
+          700: "#0D4531",
+          800: "#0A3B2A",
+          900: "#073024"
         },
 
-        // BRAND: Forest Green — Identitas & Trust
-        // Tweaked: 700-950 lebih dalam dari Tailwind default
-        brand: {
-          50: "#f0fdf4",
-          100: "#dcfce7",
-          200: "#bbf7d0",
-          300: "#86efac",
-          400: "#4ade80",
-          500: "#22c55e",
-          600: "#16a34a",
-          700: "#0e6d35", // <-- tweaked (was #15803d)
-          800: "#0a5229", // <-- tweaked (was #166534)
-          900: "#073a1c", // <-- tweaked (was #14532d)
-          950: "#041810"
+        // MINT — latar section. Inti perbaikan "terlalu putih".
+        mint: {
+          50: "#F2FAF6",
+          100: "#EAF6EF",
+          200: "#DCEFE4",
+          300: "#BFE3CF",
+          400: "#A9D8BE"
         },
 
-        // ACCENT: Pure Gold — HIGHLIGHT SAJA
-        // Tweaked: lebih kuning-emas, kurang oranye-amber
-        accent: {
-          50: "#fffbeb",
-          100: "#fef3c7",
-          200: "#fde68a",
-          300: "#fcd34d",
-          400: "#f5c518", // <-- tweaked (was #fbbf24)
-          500: "#d4a017", // <-- tweaked (was #f59e0b)
-          600: "#b8860b", // <-- tweaked (was #d97706)
-          700: "#8b6508",
-          800: "#6b4c06",
-          900: "#523a05",
-          950: "#2e2003"
+        // KUNING — ajakan utama saja (Daftar SPMB) + coretan garis bawah heading.
+        // kuning-700 untuk teks di atas latar terang (kontras aman).
+        kuning: {
+          400: "#FFD666",
+          500: "#FFC93C",
+          700: "#8A6500"
         },
 
-        // RED: Vermillion — Status, Alert, Notifikasi
-        // Dari warna pita merah di logo SMK Al-Amien
-        red: {
-          50: "#fef2f2",
-          100: "#fee2e2",
-          200: "#fecaca",
-          300: "#fca5a5",
-          400: "#f87171",
-          500: "#ef4444",
-          600: "#dc2626",
-          700: "#b91c1c",
-          800: "#991b1b",
-          900: "#7f1d1d",
-          950: "#450a0a"
+        // HIJAU — tombol kedua, tautan, ikon centang
+        hijau: {
+          400: "#16BC5E",
+          500: "#12A150",
+          600: "#0E8442"
+        },
+
+        // Netral — nama deskriptif supaya perannya jelas
+        ink: "#16241E",
+        muted: "#5F7269",
+        line: "#E1EBE5",
+        krem: "#FDF8EC",
+
+        // Status & peringatan saja
+        pita: {
+          50: "#FDECEC",
+          500: "#C1272D",
+          700: "#961E23"
         }
       },
 
       fontFamily: {
-        sans: [
-          '"Plus Jakarta Sans"',
-          "ui-sans-serif",
-          "system-ui",
-          "sans-serif"
-        ]
+        display: ['"Plus Jakarta Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ['"Inter Tight"', "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"]
+      },
+
+      letterSpacing: {
+        display: "-0.018em"
+      },
+
+      borderRadius: {
+        card: "18px",
+        pill: "999px"
       },
 
       boxShadow: {
-        soft:
-          "0 2px 15px -3px rgba(0,0,0,.07), 0 10px 20px -2px rgba(0,0,0,.04)",
-        card: "0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06)",
-        glow: "0 4px 20px -2px rgba(8, 145, 178, 0.35)", // primary-600
-        green: "0 4px 20px -2px rgba(14, 109, 53, 0.25)", // brand-700 tweaked
-        gold: "0 4px 20px -2px rgba(212, 160, 23, 0.30)", // accent-500 tweaked
-        red: "0 4px 20px -2px rgba(220, 38, 38, 0.25)" // red-600
+        card: "0 1px 2px 0 rgb(15 76 54 / 0.05)",
+        lift: "0 22px 46px -22px rgb(15 76 54 / 0.32)",
+        float: "0 18px 36px -16px rgb(0 0 0 / 0.45)"
+      },
+
+      maxWidth: {
+        container: "1160px"
       }
     }
   },

@@ -12,11 +12,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // \App\Models\User::factory(10)->create();
+        $this->call([
+            SiteSettingSeeder::class,
+            RealContentSeeder::class,
+        ]);
 
-        // \App\Models\User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+        // DemoContentSeeder (data acak Faker) sengaja tidak dipanggil di sini —
+        // situs publik sekarang hanya menampilkan data nyata + kosong sampai
+        // diisi admin. Panggil manual kalau perlu data ramai untuk uji tampilan:
+        // php artisan db:seed --class=Database\\Seeders\\DemoContentSeeder
     }
 }

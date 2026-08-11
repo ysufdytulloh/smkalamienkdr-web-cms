@@ -1,33 +1,18 @@
-<div style="display:flex; align-items:center; gap:10px; font-family:'Plus Jakarta Sans',sans-serif;">
+@props(['invert' => false])
 
-    {{-- Uncomment kalau sudah ada logo image --}}
-    <img src="{{ asset('images/ugoiki.png') }}"
-              alt="Logo SMK Al-Amien"
-              style="width:38px; height:38px; object-fit:contain;">
+{{--
+    Gaya lama: lambang, lalu wordmark dan tagline berjajar mendatar dalam satu baris.
+    Tagline disembunyikan di layar sempit supaya tidak memaksa navbar melipat.
+--}}
+<a href="{{ route('home') }}" class="inline-flex items-center gap-2.5" aria-label="Beranda SMK Al-Amien Kediri">
+    <img src="{{ asset('images/logo.png') }}" alt="Logo SMK Al-Amien Kediri" class="h-10 w-10 shrink-0 object-contain">
 
-    <div style="display:flex; flex-direction:column; line-height:1;">
-
-        <span style="
-            font-weight: 900;
-            font-size: 1.15rem;
-            letter-spacing: -0.04em;
-            text-transform: uppercase;
-            color: #0e7490;
-            line-height: 1.15;
-        ">
-            SMK AL-AMIEN<span style="color:#06b6d4;">.</span>
+    <span class="flex items-baseline gap-2.5">
+        <span class="font-display text-[17px] font-extrabold uppercase tracking-tight {{ $invert ? 'text-white' : 'text-ink' }}">
+            SMK Al-Amien<span class="text-hijau-500">.</span>
         </span>
-
-        <span style="
-            font-size: 8px;
-            font-weight: 700;
-            color: #9ca3af;
-            letter-spacing: 0.22em;
-            text-transform: uppercase;
-            margin-top: 1px;
-        ">
+        <span class="hidden text-[10px] font-semibold uppercase tracking-[0.2em] sm:inline {{ $invert ? 'text-white/45' : 'text-muted' }}">
             Vocational High School
         </span>
-
-    </div>
-</div>
+    </span>
+</a>

@@ -2,18 +2,47 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreRegistrantRequest;
 use App\Models\AcademicYear;
 use App\Models\Program;
 use App\Models\Registrant;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Throwable;
 
 class SpmbController extends Controller
 {
+    /**
+     * Peta field formulir ke kolom `type` di registrant_documents.
+     * Harus sama persis dengan RegistrantResource::DOC_TYPES supaya berkas dari
+     * calon siswa dan dari petugas admin masuk ke tempat yang sama.
+     */
+    private const DOC_TYPES = [
+        'doc_akta' => 'akta',
+        'doc_kk' => 'kk',
+        'doc_ktp_ortu' => 'ktp_ortu',
+        'doc_foto' => 'foto',
+        'doc_skl' => 'skl',
+        'doc_dtks' => 'dtks',
+    ];
+
     // Halaman landing SPMB
     public function index()
     {
-        $activeYear = AcademicYear::where('is_active', true)->first();
-        $programs   = Program::where('is_active', true)->orderBy('order')->get();
+        $this->seo(
+            'SPMB',
+            'Jadwal gelombang, alur pendaftaran, dan syarat masuk SMK Al-Amien Kediri. Pendaftaran dapat dilakukan online.',
+        );
+
+        $activeYear = AcademicYear::where('is_active', true)->with('registrationWaves')->first();
+        $programs = Program::where('is_active', true)->orderBy('order')->withCount([
+            'registrants' => fn ($q) => $activeYear ? $q->where('academic_year_id', $activeYear->id) : $q->whereRaw('1=0'),
+        ])->get();
 
         return view('spmb.index', compact('activeYear', 'programs'));
     }
@@ -23,11 +52,15 @@ class SpmbController extends Controller
     {
         $activeYear = AcademicYear::where('is_active', true)->first();
 
-        // Cek apakah SPMB sedang dibuka
-        if (! $activeYear || ! $activeYear->spmb_open) {
+        if (! $activeYear || ! $activeYear->spmb_open || $activeYear->terkunci()) {
             return redirect()->route('spmb.index')
                 ->with('error', 'Pendaftaran SPMB saat ini belum dibuka.');
         }
+
+        $this->seo(
+            'Formulir Pendaftaran SPMB',
+            'Isi formulir pendaftaran SMK Al-Amien Kediri secara online. Berkas dapat diunggah langsung atau disusulkan.',
+        );
 
         $programs = Program::where('is_active', true)->orderBy('order')->get();
 
@@ -35,7 +68,7 @@ class SpmbController extends Controller
     }
 
     // Proses simpan pendaftaran
-    public function store(Request $request)
+    public function store(StoreRegistrantRequest $request)
     {
         $activeYear = AcademicYear::where('is_active', true)->first();
 
@@ -44,85 +77,86 @@ class SpmbController extends Controller
                 ->with('error', 'Pendaftaran SPMB saat ini belum dibuka.');
         }
 
-        $validated = $request->validate([
-            // Data Diri
-            'program_id'    => 'required|exists:programs,id',
-            'nama_lengkap'  => 'required|string|max:100',
-            'tempat_lahir'  => 'required|string|max:50',
-            'tanggal_lahir' => 'required|date',
-            'jenis_kelamin' => 'required|in:L,P',
-            'asal_sekolah'  => 'required|string|max:100',
-            'no_hp'         => 'required|string|max:20',
-            'alamat'        => 'required|string',
-            'nisn'          => 'nullable|string|max:10',
-            'nik'           => 'nullable|string|max:16',
-            'no_kk'         => 'nullable|string|max:16',
-            'tahun_lulus'   => 'nullable|digits:4',
-            'email'         => 'nullable|email|max:100',
-            'anak_ke'       => 'nullable|integer',
-            'no_akta'       => 'nullable|string|max:50',
-            'prestasi'      => 'nullable|string',
-            // Data Ortu
-            'nama_ibu'      => 'required|string|max:100',
-            'nama_ayah'     => 'required|string|max:100',
-            'no_hp_ortu'    => 'required|string|max:20',
-            'alamat_ortu'   => 'required|string',
-            'nik_ibu'       => 'nullable|string|max:16',
-            'nik_ayah'      => 'nullable|string|max:16',
-            'pendidikan_ibu'  => 'nullable|in:SD,SMP,SMA,D3,S1,S2,S3',
-            'pendidikan_ayah' => 'nullable|in:SD,SMP,SMA,D3,S1,S2,S3',
-            'pekerjaan_ibu'   => 'nullable|string|max:50',
-            'pekerjaan_ayah'  => 'nullable|string|max:50',
-            'penghasilan_ortu'=> 'nullable|in:<500rb,500rb-1jt,1jt-3jt,>3jt',
-            // Dokumen
-            'doc_akta'      => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:1024',
-            'doc_kk'        => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:1024',
-            'doc_ktp_ortu'  => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:1024',
-            'doc_foto'      => 'nullable|file|mimes:jpg,jpeg,png|max:1024',
-            'doc_skl'       => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:1024',
-        ]);
-
-        // Generate kode pendaftaran
-        $code = Registrant::generateCode($activeYear->id);
-
-        // Simpan data
-        $registrant = Registrant::create(array_merge($validated, [
-            'academic_year_id'  => $activeYear->id,
-            'registration_code' => $code,
-            'status'            => 'pending',
-            'submitted_at'      => now(),
-        ]));
-
-        // Upload dokumen
-        $docTypes = ['doc_akta' => 'akta', 'doc_kk' => 'kk', 'doc_ktp_ortu' => 'ktp_ortu', 'doc_foto' => 'foto', 'doc_skl' => 'skl'];
-        $namaSiswa = \Illuminate\Support\Str::slug($registrant->nama_lengkap);
-
-        foreach ($docTypes as $field => $type) {
-            if ($request->hasFile($field)) {
-                $file     = $request->file($field);
-                $ext      = $file->getClientOriginalExtension();
-                $filename = "{$namaSiswa}-{$type}.{$ext}";
-                $path     = $file->storeAs(
-                    "spmb/{$activeYear->name}/{$code}",
-                    $filename,
-                    'public'
-                );
-                $registrant->documents()->create([
-                    'type'          => $type,
-                    'file_path'     => $path,
-                    'original_name' => $file->getClientOriginalName(),
-                ]);
-            }
+        // Diperiksa terpisah dari penjagaan di Registrant::booted() (yang hanya
+        // menjaga updating/deleting) karena di sini pendaftaran baru perlu ditolak
+        // sebelum berkas sempat diunggah, bukan setelah baris gagal disimpan.
+        if ($activeYear->terkunci()) {
+            return redirect()->route('spmb.index')
+                ->with('error', "Pendaftaran untuk tahun ajaran {$activeYear->name} sudah dikunci.");
         }
 
-        // TODO: kirim notifikasi WA/Email (nanti Fase 5)
+        $validated = $request->validated();
+        $documentInputs = Arr::only($validated, array_keys(self::DOC_TYPES));
+        $registrantData = Arr::except($validated, array_keys(self::DOC_TYPES));
 
-        return redirect()->route('spmb.success', $code);
+        // Path berkas yang sudah tertulis ke disk, ditampung di luar transaksi supaya
+        // tetap terjangkau di blok catch kalau transaksinya gagal di tengah jalan.
+        $writtenPaths = [];
+
+        try {
+            // Dibungkus transaksi supaya lockForUpdate() di Registrant::generateCode() benar-benar
+            // efektif — tanpa transaksi aktif, dua pendaftaran yang masuk bersamaan bisa
+            // mendapat registration_code yang sama dan salah satunya gagal disimpan.
+            $registrant = DB::transaction(function () use ($request, $registrantData, $activeYear, &$writtenPaths) {
+                $code = Registrant::generateCode($activeYear->id);
+
+                $registrant = Registrant::create([
+                    ...$registrantData,
+                    'academic_year_id' => $activeYear->id,
+                    'registration_code' => $code,
+                    'status' => 'pending',
+                    'submitted_at' => now(),
+                ]);
+
+                $namaSiswa = Str::slug($registrant->nama_lengkap);
+
+                foreach (self::DOC_TYPES as $field => $type) {
+                    if ($request->hasFile($field)) {
+                        $file = $request->file($field);
+                        $ext = $file->getClientOriginalExtension();
+                        $filename = "{$namaSiswa}-{$type}.{$ext}";
+                        $path = $file->storeAs(
+                            "spmb/{$activeYear->name}/{$code}",
+                            $filename,
+                            'spmb'
+                        );
+                        $writtenPaths[] = $path;
+                        $registrant->documents()->create([
+                            'type' => $type,
+                            'file_path' => $path,
+                            'original_name' => $file->getClientOriginalName(),
+                        ]);
+                    }
+                }
+
+                return $registrant;
+            });
+        } catch (Throwable $e) {
+            // Transaksi database sudah berguling balik sendiri. Ini membersihkan
+            // berkas yang sempat tertulis ke disk sebelum kegagalan terjadi, supaya
+            // tidak ada berkas tanpa pemilik tertinggal — DB dan disk sama-sama
+            // kembali ke keadaan sebelum permintaan ini.
+            if ($writtenPaths !== []) {
+                Storage::disk('spmb')->delete($writtenPaths);
+            }
+
+            report($e);
+
+            return back()
+                ->withInput()
+                ->with('error', 'Pendaftaran gagal disimpan karena kendala teknis saat mengunggah berkas. Silakan coba lagi.');
+        }
+
+        // TODO: kirim notifikasi WA/Email — menunggu keputusan penyedia layanan.
+
+        return redirect()->route('spmb.success', $registrant->registration_code);
     }
 
     // Halaman sukses setelah daftar
     public function success(string $kode)
     {
+        $this->seo('Pendaftaran Berhasil');
+
         $registrant = Registrant::with(['program', 'academicYear'])
             ->where('registration_code', $kode)
             ->firstOrFail();
@@ -133,6 +167,11 @@ class SpmbController extends Controller
     // Cek status pendaftaran
     public function check()
     {
+        $this->seo(
+            'Cek Status Pendaftaran',
+            'Masukkan kode pendaftaran untuk melihat status seleksi SPMB SMK Al-Amien Kediri.',
+        );
+
         return view('spmb.check');
     }
 
@@ -146,17 +185,39 @@ class SpmbController extends Controller
             ->where('registration_code', strtoupper($request->kode))
             ->first();
 
-        return view('spmb.check', compact('registrant'));
+        $searched = true;
+
+        $this->seo('Cek Status Pendaftaran');
+
+        return view('spmb.check', compact('registrant', 'searched'));
     }
 
-    // Download kartu pendaftaran PDF
+    // Halaman kartu peserta (versi web, sebelum diunduh sebagai PDF)
     public function card(string $kode)
     {
+        $this->seo('Kartu Peserta SPMB');
+
         $registrant = Registrant::with(['program', 'academicYear', 'documents'])
             ->where('registration_code', $kode)
             ->firstOrFail();
 
-        // TODO: generate PDF (Fase 5)
         return view('spmb.card', compact('registrant'));
+    }
+
+    // Unduh kartu peserta sebagai PDF, lengkap dengan QR kode pendaftaran
+    public function cardPdf(string $kode)
+    {
+        $registrant = Registrant::with(['program', 'academicYear'])
+            ->where('registration_code', $kode)
+            ->firstOrFail();
+
+        $qr = base64_encode(
+            QrCode::format('png')->size(240)->margin(1)->errorCorrection('M')->generate($registrant->registration_code)
+        );
+
+        $pdf = Pdf::loadView('spmb.card-pdf', compact('registrant', 'qr'))
+            ->setPaper([0, 0, 420, 620]); // ukuran kartu ramping, cukup untuk dicetak dan dipotong
+
+        return $pdf->download("kartu-peserta-{$registrant->registration_code}.pdf");
     }
 }

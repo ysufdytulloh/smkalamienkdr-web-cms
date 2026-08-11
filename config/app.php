@@ -1,5 +1,10 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\AuthServiceProvider;
+use App\Providers\EventServiceProvider;
+use App\Providers\Filament\AdminPanelProvider;
+use App\Providers\RouteServiceProvider;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
 
@@ -83,7 +88,10 @@ return [
     |
     */
 
-    'locale' => 'en',
+    // 'id', bukan bawaan Laravel 'en' — situs ini berbahasa Indonesia. Tanpa ini,
+    // setiap translatedFormat() (tanggal berita, agenda, kartu peserta, formulir
+    // cetak) diam-diam menampilkan nama bulan berbahasa Inggris.
+    'locale' => 'id',
 
     /*
     |--------------------------------------------------------------------------
@@ -163,12 +171,12 @@ return [
         /*
          * Application Service Providers...
          */
-        App\Providers\AppServiceProvider::class,
-        App\Providers\AuthServiceProvider::class,
+        AppServiceProvider::class,
+        AuthServiceProvider::class,
         // App\Providers\BroadcastServiceProvider::class,
-        App\Providers\EventServiceProvider::class,
-        App\Providers\Filament\AdminPanelProvider::class,
-        App\Providers\RouteServiceProvider::class,
+        EventServiceProvider::class,
+        AdminPanelProvider::class,
+        RouteServiceProvider::class,
     ])->toArray(),
 
     /*
