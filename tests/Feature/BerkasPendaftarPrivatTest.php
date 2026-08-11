@@ -109,6 +109,7 @@ class BerkasPendaftarPrivatTest extends TestCase
             'nama_ayah' => 'Joko Widodo',
             'no_hp_ortu' => '081234567891',
             'alamat_ortu' => 'Jl. Merdeka No. 1, Kediri',
+            'setuju_privasi' => '1',
             'doc_kk' => UploadedFile::fake()->create('kk.pdf', 200, 'application/pdf'),
             CegahBot::FIELD_WAKTU => encrypt(now()->subSeconds(10)->timestamp),
         ];

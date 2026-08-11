@@ -14,12 +14,18 @@ use Filament\Tables\Table;
 class AlumniResource extends Resource
 {
     protected static ?string $model = Alumni::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-user-group';
-    protected static ?string $navigationGroup  = 'CMS Web Sekolah';
-    protected static ?string $navigationLabel  = 'Alumni';
-    protected static ?string $modelLabel       = 'Alumni';
+
+    protected static ?string $navigationIcon = 'heroicon-o-user-group';
+
+    protected static ?string $navigationGroup = 'CMS Web Sekolah';
+
+    protected static ?string $navigationLabel = 'Alumni';
+
+    protected static ?string $modelLabel = 'Alumni';
+
     protected static ?string $pluralModelLabel = 'Alumni';
-    protected static ?int    $navigationSort   = 3;
+
+    protected static ?int $navigationSort = 3;
 
     public static function form(Form $form): Form
     {
@@ -116,8 +122,15 @@ class AlumniResource extends Resource
             ])
             ->defaultSort('graduation_year', 'desc')
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->button()
+                    ->color('gray'),
+                Tables\Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->button()
+                    ->color('danger')
+                    ->icon('heroicon-m-trash')
+                    ->requiresConfirmation(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -126,14 +139,17 @@ class AlumniResource extends Resource
             ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListAlumni::route('/'),
+            'index' => Pages\ListAlumni::route('/'),
             'create' => Pages\CreateAlumni::route('/create'),
-            'edit'   => Pages\EditAlumni::route('/{record}/edit'),
+            'edit' => Pages\EditAlumni::route('/{record}/edit'),
         ];
     }
 }

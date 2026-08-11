@@ -13,12 +13,18 @@ use Filament\Tables\Table;
 class GalleryResource extends Resource
 {
     protected static ?string $model = Gallery::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-camera';
-    protected static ?string $navigationGroup  = 'CMS Web Sekolah';
-    protected static ?string $navigationLabel  = 'Galeri';
-    protected static ?string $modelLabel       = 'Foto Galeri';
+
+    protected static ?string $navigationIcon = 'heroicon-o-camera';
+
+    protected static ?string $navigationGroup = 'CMS Web Sekolah';
+
+    protected static ?string $navigationLabel = 'Galeri';
+
+    protected static ?string $modelLabel = 'Foto Galeri';
+
     protected static ?string $pluralModelLabel = 'Galeri';
-    protected static ?int    $navigationSort   = 6;
+
+    protected static ?int $navigationSort = 6;
 
     public static function form(Form $form): Form
     {
@@ -90,8 +96,15 @@ class GalleryResource extends Resource
             ->defaultSort('order', 'asc')
             ->reorderable('order')
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->button()
+                    ->color('gray'),
+                Tables\Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->button()
+                    ->color('danger')
+                    ->icon('heroicon-m-trash')
+                    ->requiresConfirmation(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -100,14 +113,17 @@ class GalleryResource extends Resource
             ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListGalleries::route('/'),
+            'index' => Pages\ListGalleries::route('/'),
             'create' => Pages\CreateGallery::route('/create'),
-            'edit'   => Pages\EditGallery::route('/{record}/edit'),
+            'edit' => Pages\EditGallery::route('/{record}/edit'),
         ];
     }
 }

@@ -13,12 +13,18 @@ use Filament\Tables\Table;
 class TeacherResource extends Resource
 {
     protected static ?string $model = Teacher::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-identification';
-    protected static ?string $navigationGroup  = 'CMS Web Sekolah';
-    protected static ?string $navigationLabel  = 'Guru & Staff';
-    protected static ?string $modelLabel       = 'Guru / Staff';
+
+    protected static ?string $navigationIcon = 'heroicon-o-identification';
+
+    protected static ?string $navigationGroup = 'CMS Web Sekolah';
+
+    protected static ?string $navigationLabel = 'Guru & Staff';
+
+    protected static ?string $modelLabel = 'Guru / Staff';
+
     protected static ?string $pluralModelLabel = 'Guru & Staff';
-    protected static ?int    $navigationSort   = 8;
+
+    protected static ?int $navigationSort = 8;
 
     public static function form(Form $form): Form
     {
@@ -102,8 +108,15 @@ class TeacherResource extends Resource
             ->defaultSort('order', 'asc')
             ->reorderable('order')
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->button()
+                    ->color('gray'),
+                Tables\Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->button()
+                    ->color('danger')
+                    ->icon('heroicon-m-trash')
+                    ->requiresConfirmation(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -112,14 +125,17 @@ class TeacherResource extends Resource
             ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListTeachers::route('/'),
+            'index' => Pages\ListTeachers::route('/'),
             'create' => Pages\CreateTeacher::route('/create'),
-            'edit'   => Pages\EditTeacher::route('/{record}/edit'),
+            'edit' => Pages\EditTeacher::route('/{record}/edit'),
         ];
     }
 }

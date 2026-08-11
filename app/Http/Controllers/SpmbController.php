@@ -29,6 +29,7 @@ class SpmbController extends Controller
         'doc_foto' => 'foto',
         'doc_skl' => 'skl',
         'doc_dtks' => 'dtks',
+        'doc_bukti_bayar' => 'bukti_bayar',
     ];
 
     // Halaman landing SPMB

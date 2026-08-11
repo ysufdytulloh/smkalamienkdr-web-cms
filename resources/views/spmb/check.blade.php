@@ -51,6 +51,20 @@
                     <p class="mt-6 text-center text-sm leading-relaxed text-muted">
                         {{ $statusExplain[$registrant->status] ?? '' }}
                     </p>
+
+                    {{--
+                        Alasan ditolak diisi admin lewat aksi Tolak Pendaftaran
+                        (ViewRegistrant::getHeaderActions()) tapi sebelumnya tidak
+                        pernah ditampilkan ke pendaftar di mana pun — padahal teks
+                        konfirmasi aksi itu sendiri sudah janji "bisa dilihat kembali
+                        oleh pendaftar". Ditutup di sini.
+                    --}}
+                    @if($registrant->status === 'rejected' && $registrant->alasan_ditolak)
+                        <div class="mx-auto mt-4 max-w-md rounded-card border border-pita-500/30 bg-pita-50 px-5 py-4 text-sm text-pita-700">
+                            <p class="font-semibold">Alasan:</p>
+                            <p class="mt-1">{{ $registrant->alasan_ditolak }}</p>
+                        </div>
+                    @endif
                 @else
                     <x-empty-state
                         title="Kode tidak ditemukan"

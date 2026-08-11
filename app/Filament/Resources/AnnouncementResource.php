@@ -13,12 +13,18 @@ use Filament\Tables\Table;
 class AnnouncementResource extends Resource
 {
     protected static ?string $model = Announcement::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-megaphone';
-    protected static ?string $navigationGroup  = 'Manajemen SPMB';
-    protected static ?string $navigationLabel  = 'Pengumuman SPMB';
-    protected static ?string $modelLabel       = 'Pengumuman';
+
+    protected static ?string $navigationIcon = 'heroicon-o-megaphone';
+
+    protected static ?string $navigationGroup = 'Manajemen SPMB';
+
+    protected static ?string $navigationLabel = 'Pengumuman SPMB';
+
+    protected static ?string $modelLabel = 'Pengumuman';
+
     protected static ?string $pluralModelLabel = 'Pengumuman SPMB';
-    protected static ?int    $navigationSort   = 2;
+
+    protected static ?int $navigationSort = 2;
 
     public static function form(Form $form): Form
     {
@@ -50,9 +56,9 @@ class AnnouncementResource extends Resource
                         ->placeholder('Tulis detail pengumuman di sini...')
                         ->required()
                         ->toolbarButtons([
-                            'bold','italic','underline','strike',
-                            'link','h2','h3','blockquote',
-                            'bulletList','orderedList','undo','redo',
+                            'bold', 'italic', 'underline', 'strike',
+                            'link', 'h2', 'h3', 'blockquote',
+                            'bulletList', 'orderedList', 'undo', 'redo',
                         ])
                         ->columnSpanFull(),
 
@@ -86,9 +92,9 @@ class AnnouncementResource extends Resource
                     ->formatStateUsing(fn ($state) => Announcement::typeOptions()[$state] ?? $state)
                     ->color(fn ($state) => match ($state) {
                         'hasil_seleksi' => 'success',
-                        'jadwal'        => 'info',
-                        'pengumuman'    => 'warning',
-                        default         => 'gray',
+                        'jadwal' => 'info',
+                        'pengumuman' => 'warning',
+                        default => 'gray',
                     }),
 
                 Tables\Columns\IconColumn::make('is_published')
@@ -108,8 +114,15 @@ class AnnouncementResource extends Resource
             ])
             ->defaultSort('is_pinned', 'desc')
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->button()
+                    ->color('gray'),
+                Tables\Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->button()
+                    ->color('danger')
+                    ->icon('heroicon-m-trash')
+                    ->requiresConfirmation(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -118,14 +131,17 @@ class AnnouncementResource extends Resource
             ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListAnnouncements::route('/'),
+            'index' => Pages\ListAnnouncements::route('/'),
             'create' => Pages\CreateAnnouncement::route('/create'),
-            'edit'   => Pages\EditAnnouncement::route('/{record}/edit'),
+            'edit' => Pages\EditAnnouncement::route('/{record}/edit'),
         ];
     }
 }

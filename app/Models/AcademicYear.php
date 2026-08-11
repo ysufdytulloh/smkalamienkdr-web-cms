@@ -16,6 +16,7 @@ class AcademicYear extends Model
         'name', 'start_date', 'end_date', 'is_active',
         'spmb_open', 'open_date', 'close_date',
         'kuota_total', 'wa_group_link', 'locked_at',
+        'wajib_bayar', 'biaya_pendaftaran', 'info_rekening',
     ];
 
     protected $casts = [
@@ -26,6 +27,7 @@ class AcademicYear extends Model
         'is_active' => 'boolean',
         'spmb_open' => 'boolean',
         'locked_at' => 'datetime',
+        'wajib_bayar' => 'boolean',
     ];
 
     /**

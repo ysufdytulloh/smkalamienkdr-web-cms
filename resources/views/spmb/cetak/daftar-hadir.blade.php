@@ -6,9 +6,6 @@
     <style>
         {{-- dompdf tidak memuat Tailwind — gaya manual, sama palet dengan card-pdf.blade.php. --}}
         body { margin: 24px; font-family: "DejaVu Sans", sans-serif; color: #16241E; font-size: 11px; }
-        .kop { text-align: center; border-bottom: 2px solid #0F4C36; padding-bottom: 10px; margin-bottom: 16px; }
-        .kop .nama-sekolah { font-size: 16px; font-weight: bold; color: #0F4C36; }
-        .kop .alamat { font-size: 10px; color: #5F7269; margin-top: 2px; }
         h1 { font-size: 13px; text-align: center; text-transform: uppercase; margin: 16px 0 2px 0; }
         .sub { text-align: center; font-size: 11px; color: #5F7269; margin-bottom: 16px; }
         table { width: 100%; border-collapse: collapse; }
@@ -20,12 +17,7 @@
     </style>
 </head>
 <body>
-    <div class="kop">
-        <div class="nama-sekolah">{{ $namaSekolah }}</div>
-        @if($alamatSekolah)
-            <div class="alamat">{{ $alamatSekolah }}</div>
-        @endif
-    </div>
+    @include('spmb.cetak.partials.kop', ['namaSekolah' => $namaSekolah, 'alamatSekolah' => $alamatSekolah])
 
     <h1>Daftar Hadir Seleksi Penerimaan Siswa Baru</h1>
     <div class="sub">Tahun Ajaran {{ $tahun?->name }} — {{ $gelombang->name }}</div>

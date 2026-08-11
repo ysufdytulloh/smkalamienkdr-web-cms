@@ -41,6 +41,7 @@ class SpmbTest extends TestCase
             'nama_ayah' => 'Joko Widodo',
             'no_hp_ortu' => '081234567891',
             'alamat_ortu' => 'Jl. Merdeka No. 1, Kediri',
+            'setuju_privasi' => '1',
             // Wajib ada, dibaca App\Http\Middleware\CegahBot (Batch 5) sebelum
             // permintaan sampai ke controller sama sekali.
             CegahBot::FIELD_WAKTU => encrypt(now()->subSeconds(10)->timestamp),
@@ -151,7 +152,7 @@ class SpmbTest extends TestCase
         $this->assertSame($publik, RegistrantResource::DOC_TYPES);
         $this->assertSame(
             array_values(RegistrantResource::DOC_TYPES),
-            ['akta', 'kk', 'ktp_ortu', 'foto', 'skl', 'dtks'],
+            ['akta', 'kk', 'ktp_ortu', 'foto', 'skl', 'dtks', 'bukti_bayar'],
         );
     }
 
@@ -191,6 +192,105 @@ class SpmbTest extends TestCase
         $this->assertSame(0, Registrant::count());
     }
 
+    /**
+     * Sebelum ini formulir mengumpulkan data pribadi (NIK, KK, foto KTP orang
+     * tua) tanpa persetujuan eksplisit sama sekali. Validasi di JS bisa
+     * diakali (matikan JS, kirim langsung ke endpoint) — makanya ini juga
+     * ditegakkan di server, bukan cuma kosmetik di formulir.
+     */
+    public function test_store_rejects_submission_without_privacy_consent(): void
+    {
+        AcademicYear::factory()->create(['spmb_open' => true]);
+        $program = Program::factory()->create();
+
+        $payload = $this->validPayload($program->id);
+        unset($payload['setuju_privasi']);
+
+        $response = $this->post(route('spmb.store'), $payload);
+
+        $response->assertSessionHasErrors(['setuju_privasi']);
+        $this->assertSame(0, Registrant::count());
+    }
+
+    /**
+     * Sebelum ini sistem sama sekali tidak punya fitur biaya pendaftaran.
+     * wajib_bayar mati secara default (lihat migrasi) — tahun ajaran yang
+     * tidak menyalakannya harus tetap berjalan normal tanpa bukti bayar.
+     */
+    public function test_registration_succeeds_without_payment_proof_when_fee_not_required(): void
+    {
+        AcademicYear::factory()->create(['spmb_open' => true, 'wajib_bayar' => false]);
+        $program = Program::factory()->create();
+
+        $response = $this->post(route('spmb.store'), $this->validPayload($program->id));
+
+        $response->assertSessionDoesntHaveErrors('doc_bukti_bayar');
+        $this->assertSame(1, Registrant::count());
+    }
+
+    public function test_registration_rejected_without_payment_proof_when_fee_required(): void
+    {
+        AcademicYear::factory()->create([
+            'spmb_open' => true,
+            'wajib_bayar' => true,
+            'biaya_pendaftaran' => 150000,
+        ]);
+        $program = Program::factory()->create();
+
+        $response = $this->post(route('spmb.store'), $this->validPayload($program->id));
+
+        $response->assertSessionHasErrors(['doc_bukti_bayar']);
+        $this->assertSame(0, Registrant::count());
+    }
+
+    public function test_registration_succeeds_with_payment_proof_when_fee_required(): void
+    {
+        Storage::fake('spmb');
+        AcademicYear::factory()->create([
+            'spmb_open' => true,
+            'wajib_bayar' => true,
+            'biaya_pendaftaran' => 150000,
+        ]);
+        $program = Program::factory()->create();
+
+        $payload = $this->validPayload($program->id);
+        $payload['doc_bukti_bayar'] = UploadedFile::fake()->create('bukti.jpg', 100, 'image/jpeg');
+
+        $response = $this->post(route('spmb.store'), $payload);
+
+        $response->assertSessionDoesntHaveErrors();
+        $registrant = Registrant::first();
+        $this->assertNotNull($registrant);
+        $this->assertSame(1, $registrant->documents()->where('type', 'bukti_bayar')->count());
+    }
+
+    public function test_create_form_shows_payment_info_when_fee_required(): void
+    {
+        AcademicYear::factory()->create([
+            'spmb_open' => true,
+            'wajib_bayar' => true,
+            'biaya_pendaftaran' => 150000,
+            'info_rekening' => 'BSI 7123456789 a.n. Yayasan Pondok Pesantren Al-Amien',
+        ]);
+        Program::factory()->create();
+
+        $response = $this->get(route('spmb.create'));
+
+        $response->assertSee('Rp 150.000');
+        $response->assertSee('BSI 7123456789 a.n. Yayasan Pondok Pesantren Al-Amien');
+        $response->assertSee('BUKTI PEMBAYARAN');
+    }
+
+    public function test_create_form_hides_payment_info_when_fee_not_required(): void
+    {
+        AcademicYear::factory()->create(['spmb_open' => true, 'wajib_bayar' => false]);
+        Program::factory()->create();
+
+        $response = $this->get(route('spmb.create'));
+
+        $response->assertDontSee('BUKTI PEMBAYARAN');
+    }
+
     public function test_check_status_finds_existing_registration(): void
     {
         $year = AcademicYear::factory()->create();
@@ -212,6 +312,45 @@ class SpmbTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Kode tidak ditemukan');
+    }
+
+    /**
+     * Alasan ditolak diisi admin lewat aksi Tolak Pendaftaran, tapi sebelum
+     * perbaikan ini tidak pernah ditampilkan ke pendaftar di mana pun —
+     * padahal teks konfirmasi aksinya sendiri sudah janji "bisa dilihat
+     * kembali oleh pendaftar".
+     */
+    public function test_check_status_shows_rejection_reason_when_rejected(): void
+    {
+        $year = AcademicYear::factory()->create();
+        $program = Program::factory()->create();
+        $registrant = Registrant::factory()->create([
+            'academic_year_id' => $year->id,
+            'program_id' => $program->id,
+            'status' => 'rejected',
+            'alasan_ditolak' => 'Berkas Kartu Keluarga tidak terbaca.',
+        ]);
+
+        $response = $this->post(route('spmb.do-check'), ['kode' => $registrant->registration_code]);
+
+        $response->assertOk();
+        $response->assertSee('Berkas Kartu Keluarga tidak terbaca.');
+    }
+
+    public function test_check_status_hides_reason_block_when_not_rejected(): void
+    {
+        $year = AcademicYear::factory()->create();
+        $program = Program::factory()->create();
+        $registrant = Registrant::factory()->create([
+            'academic_year_id' => $year->id,
+            'program_id' => $program->id,
+            'status' => 'pending',
+        ]);
+
+        $response = $this->post(route('spmb.do-check'), ['kode' => $registrant->registration_code]);
+
+        $response->assertOk();
+        $response->assertDontSee('Alasan:');
     }
 
     public function test_card_pdf_downloads_for_existing_registration(): void

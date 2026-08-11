@@ -13,12 +13,18 @@ use Filament\Tables\Table;
 class FacilityResource extends Resource
 {
     protected static ?string $model = Facility::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-building-office-2';
-    protected static ?string $navigationGroup  = 'CMS Web Sekolah';
-    protected static ?string $navigationLabel  = 'Fasilitas';
-    protected static ?string $modelLabel       = 'Fasilitas';
+
+    protected static ?string $navigationIcon = 'heroicon-o-building-office-2';
+
+    protected static ?string $navigationGroup = 'CMS Web Sekolah';
+
+    protected static ?string $navigationLabel = 'Fasilitas';
+
+    protected static ?string $modelLabel = 'Fasilitas';
+
     protected static ?string $pluralModelLabel = 'Fasilitas';
-    protected static ?int    $navigationSort   = 10;
+
+    protected static ?int $navigationSort = 10;
 
     public static function form(Form $form): Form
     {
@@ -84,8 +90,15 @@ class FacilityResource extends Resource
             ->defaultSort('order', 'asc')
             ->reorderable('order')
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->button()
+                    ->color('gray'),
+                Tables\Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->button()
+                    ->color('danger')
+                    ->icon('heroicon-m-trash')
+                    ->requiresConfirmation(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -94,14 +107,17 @@ class FacilityResource extends Resource
             ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListFacilities::route('/'),
+            'index' => Pages\ListFacilities::route('/'),
             'create' => Pages\CreateFacility::route('/create'),
-            'edit'   => Pages\EditFacility::route('/{record}/edit'),
+            'edit' => Pages\EditFacility::route('/{record}/edit'),
         ];
     }
 }

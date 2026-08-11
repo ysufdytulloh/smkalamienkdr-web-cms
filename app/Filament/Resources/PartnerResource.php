@@ -8,18 +8,24 @@ use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 
 class PartnerResource extends Resource
 {
     protected static ?string $model = Partner::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-building-storefront';
-    protected static ?string $navigationGroup  = 'CMS Web Sekolah';
-    protected static ?string $navigationLabel  = 'Mitra Industri';
-    protected static ?string $modelLabel       = 'Mitra';
+
+    protected static ?string $navigationIcon = 'heroicon-o-building-storefront';
+
+    protected static ?string $navigationGroup = 'CMS Web Sekolah';
+
+    protected static ?string $navigationLabel = 'Mitra Industri';
+
+    protected static ?string $modelLabel = 'Mitra';
+
     protected static ?string $pluralModelLabel = 'Mitra Industri';
-    protected static ?int    $navigationSort   = 13;
+
+    protected static ?int $navigationSort = 13;
 
     public static function form(Form $form): Form
     {
@@ -69,11 +75,11 @@ class PartnerResource extends Resource
                     ->label('Logo')
                     ->disk('public')
                     ->width(80)->height(40),
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Nama Mitra')
                     ->searchable()
                     ->weight('bold'),
-                Tables\Columns\TextColumn::make('website')
+                TextColumn::make('website')
                     ->label('Website')
                     ->url(fn ($record) => $record->website)
                     ->placeholder('—'),
@@ -81,28 +87,34 @@ class PartnerResource extends Resource
                     ->label('Status Aktif')
                     ->formatStateUsing(fn ($state) => $state ? 'Aktif' : 'Tidak Aktif')
                     ->badge()
-                    ->color(fn ($state) => $state ? 'success' : 'danger')
+                    ->color(fn ($state) => $state ? 'success' : 'danger'),
             ])
             ->defaultSort('order', 'asc')
             ->reorderable('order')
+            // Sama seperti ProgramResource — tidak ada EditAction sama sekali
+            // sebelumnya, cuma Hapus. recordUrl bikin klik baris buka halaman Ubah.
+            ->recordUrl(fn (Partner $record) => static::getUrl('edit', ['record' => $record]))
             ->actions([
-                    Tables\Actions\DeleteAction::make()
-                        ->label('Hapus')
-                        ->button()
-                        ->color('danger')
-                        ->icon('heroicon-m-trash')
-                        ->requiresConfirmation(),
-                ]);
+                Tables\Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->button()
+                    ->color('danger')
+                    ->icon('heroicon-m-trash')
+                    ->requiresConfirmation(),
+            ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListPartners::route('/'),
+            'index' => Pages\ListPartners::route('/'),
             'create' => Pages\CreatePartner::route('/create'),
-            'edit'   => Pages\EditPartner::route('/{record}/edit'),
+            'edit' => Pages\EditPartner::route('/{record}/edit'),
         ];
     }
 }

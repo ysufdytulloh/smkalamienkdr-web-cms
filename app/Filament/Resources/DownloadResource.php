@@ -13,12 +13,18 @@ use Filament\Tables\Table;
 class DownloadResource extends Resource
 {
     protected static ?string $model = Download::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-arrow-down-tray';
-    protected static ?string $navigationGroup  = 'CMS Web Sekolah';
-    protected static ?string $navigationLabel  = 'Download';
-    protected static ?string $modelLabel       = 'File Download';
+
+    protected static ?string $navigationIcon = 'heroicon-o-arrow-down-tray';
+
+    protected static ?string $navigationGroup = 'CMS Web Sekolah';
+
+    protected static ?string $navigationLabel = 'Download';
+
+    protected static ?string $modelLabel = 'File Download';
+
     protected static ?string $pluralModelLabel = 'Download';
-    protected static ?int    $navigationSort   = 5;
+
+    protected static ?int $navigationSort = 5;
 
     public static function form(Form $form): Form
     {
@@ -89,8 +95,15 @@ class DownloadResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->button()
+                    ->color('gray'),
+                Tables\Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->button()
+                    ->color('danger')
+                    ->icon('heroicon-m-trash')
+                    ->requiresConfirmation(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -99,14 +112,17 @@ class DownloadResource extends Resource
             ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListDownloads::route('/'),
+            'index' => Pages\ListDownloads::route('/'),
             'create' => Pages\CreateDownload::route('/create'),
-            'edit'   => Pages\EditDownload::route('/{record}/edit'),
+            'edit' => Pages\EditDownload::route('/{record}/edit'),
         ];
     }
 }

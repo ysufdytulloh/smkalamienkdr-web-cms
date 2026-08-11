@@ -3,26 +3,28 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\SliderResource\Pages;
-use App\Filament\Resources\SliderResource\RelationManagers;
 use App\Models\Slider;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class SliderResource extends Resource
 {
     protected static ?string $model = Slider::class;
 
-    protected static ?string $navigationIcon   = 'heroicon-o-photo';
-    protected static ?string $navigationGroup  = 'CMS Web Sekolah';
-    protected static ?string $navigationLabel  = 'Banner Utama';
-    protected static ?string $modelLabel       = 'Banner';
+    protected static ?string $navigationIcon = 'heroicon-o-photo';
+
+    protected static ?string $navigationGroup = 'CMS Web Sekolah';
+
+    protected static ?string $navigationLabel = 'Banner Utama';
+
+    protected static ?string $modelLabel = 'Banner';
+
     protected static ?string $pluralModelLabel = 'Banner Utama';
-    protected static ?int    $navigationSort   = 1;
+
+    protected static ?int $navigationSort = 1;
 
     public static function form(Form $form): Form
     {
@@ -71,6 +73,10 @@ class SliderResource extends Resource
                     ->badge()
                     ->color(fn (bool $state): string => $state ? 'success' : 'danger'),
             ])
+            // Sama seperti ProgramResource/PartnerResource — tidak ada EditAction
+            // sama sekali sebelumnya, cuma Hapus. recordUrl bikin klik baris buka
+            // halaman Ubah.
+            ->recordUrl(fn (Slider $record) => static::getUrl('edit', ['record' => $record]))
             ->actions([
                 Tables\Actions\DeleteAction::make()
                     ->label('Hapus')

@@ -2,11 +2,10 @@
 
 namespace App\Filament\Resources\ContactMessageResource\Pages;
 
+use App\Filament\Resources\BaseViewRecord;
 use App\Filament\Resources\ContactMessageResource;
-use Filament\Actions;
-use Filament\Resources\Pages\ViewRecord;
 
-class ViewContactMessage extends ViewRecord
+class ViewContactMessage extends BaseViewRecord
 {
     protected static string $resource = ContactMessageResource::class;
 }

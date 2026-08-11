@@ -33,6 +33,28 @@ class Program extends Model
         return $this->hasMany(Registrant::class);
     }
 
+    /**
+     * Jumlah pendaftar berstatus "accepted" di jurusan ini untuk satu tahun
+     * ajaran — dulu kolom `quota` cuma angka informasi, tidak pernah
+     * dibandingkan ke jumlah yang benar-benar diterima, jadi tidak ada
+     * yang tahu kalau kuota sudah lewat sampai dihitung manual.
+     *
+     * Sengaja dibatasi per tahun ajaran (bukan total sepanjang masa) karena
+     * `registrants()` mencakup semua tahun — tanpa filter ini angkanya akan
+     * ikut menghitung siswa yang diterima tahun-tahun sebelumnya.
+     */
+    public function acceptedCount(?int $academicYearId): int
+    {
+        if (! $academicYearId) {
+            return 0;
+        }
+
+        return $this->registrants()
+            ->where('academic_year_id', $academicYearId)
+            ->where('status', 'accepted')
+            ->count();
+    }
+
     public function alumni(): HasMany
     {
         return $this->hasMany(Alumni::class);

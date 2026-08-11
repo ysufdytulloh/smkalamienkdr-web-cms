@@ -35,6 +35,7 @@ class RegistrantResource extends Resource
         'doc_foto' => 'foto',
         'doc_skl' => 'skl',
         'doc_dtks' => 'dtks',
+        'doc_bukti_bayar' => 'bukti_bayar',
     ];
 
     /** Field yang boleh berisi lebih dari satu berkas. */
@@ -373,6 +374,8 @@ class RegistrantResource extends Resource
                                     ->helperText('Opsional. Maks. 5 file. Dipakai untuk pertimbangan keringanan biaya.')
                                     ->multiple()
                                     ->maxFiles(5),
+                                static::berkas('doc_bukti_bayar', '7. BUKTI PEMBAYARAN')
+                                    ->helperText('Cuma diminta di formulir publik kalau tahun ajarannya mewajibkan biaya pendaftaran (lihat Pengaturan SPMB > Biaya Pendaftaran).'),
                             ])
                             ->columns(2),
                     ]),
@@ -534,6 +537,13 @@ class RegistrantResource extends Resource
                     ->dateTime('d M Y')
                     ->sortable(),
             ])
+            // Sebelumnya baris tabel tidak bisa diklik sama sekali — satu-satunya
+            // cara membuka data pendaftar adalah lewat menu ⋮ di ujung baris, yang
+            // tidak kelihatan seperti bisa diklik. Sekarang klik di mana pun pada
+            // baris langsung membuka halaman Lihat Pendaftar (data tetap bisa
+            // diubah dari sana lewat tombol Ubah, atau Tandai Terverifikasi/
+            // Diterima/Tolak — lihat ViewRegistrant::getHeaderActions()).
+            ->recordUrl(fn (Registrant $record) => static::getUrl('view', ['record' => $record]))
             ->filters([
                 Tables\Filters\SelectFilter::make('academic_year_id')
                     ->label('Tahun Ajaran')
@@ -584,6 +594,35 @@ class RegistrantResource extends Resource
                                 ['Content-Type' => 'application/pdf'],
                             );
                         }),
+                    // Sebelumnya cuma ada "Pengumuman Kelulusan" (daftar nama per
+                    // jurusan, dicetak sekali di halaman Cetak Dokumen) — tidak ada
+                    // surat resmi PERSONAL per siswa diterima untuk keperluan
+                    // administrasi lain (pindah sekolah asal, KIP, dst).
+                    Tables\Actions\Action::make('cetakSuratDiterima')
+                        ->label('Cetak Surat Diterima')
+                        ->icon('heroicon-o-academic-cap')
+                        ->color('success')
+                        ->visible(fn ($record) => $record->status === 'accepted')
+                        ->form([
+                            Forms\Components\TextInput::make('nomor_surat')
+                                ->label('Nomor Surat')
+                                ->required()
+                                ->placeholder('421.3/xxx/SMKA/2026'),
+                        ])
+                        ->action(function (Registrant $record, array $data) {
+                            $pdf = Pdf::loadView('spmb.cetak.surat-diterima', [
+                                'p' => $record,
+                                'nomorSurat' => $data['nomor_surat'],
+                                'namaSekolah' => SiteSetting::get('nama_sekolah', 'SMK Al-Amien Kediri'),
+                                'alamatSekolah' => SiteSetting::get('address'),
+                            ])->setPaper('a4', 'portrait');
+
+                            return response()->streamDownload(
+                                fn () => print ($pdf->output()),
+                                'surat-diterima-'.$record->registration_code.'.pdf',
+                                ['Content-Type' => 'application/pdf'],
+                            );
+                        }),
                     Tables\Actions\Action::make('verify')
                         ->label('Tandai Terverifikasi')
                         ->icon('heroicon-o-check-circle')
@@ -600,9 +639,42 @@ class RegistrantResource extends Resource
                         ->color('success')
                         ->visible(fn ($record) => $record->status === 'verified' && ! $record->academicYear?->terkunci())
                         ->requiresConfirmation()
+                        // Bukan penghalang keras — kuota bisa saja sengaja dilewati
+                        // sekolah (misalnya kelas tambahan). Cuma peringatan supaya
+                        // admin sadar sebelum klik, bukan baru tahu belakangan.
+                        ->modalDescription(function ($record) {
+                            $diterima = $record->program?->acceptedCount($record->academic_year_id) ?? 0;
+                            $kuota = $record->program?->quota;
+
+                            if (! $kuota || $diterima < $kuota) {
+                                return null;
+                            }
+
+                            return "Perhatian: jurusan {$record->program->name} sudah menerima {$diterima} dari kuota {$kuota} siswa tahun ini.";
+                        })
                         ->action(fn ($record) => $record->update([
                             'status' => 'accepted',
                             'accepted_at' => now(),
+                        ])),
+                    // Sebelumnya menolak pendaftar cuma bisa lewat form Edit (ubah
+                    // dropdown status manual) — tidak ada aksi cepat sama sekali.
+                    Tables\Actions\Action::make('reject')
+                        ->label('Tolak Pendaftaran')
+                        ->icon('heroicon-o-x-circle')
+                        ->color('danger')
+                        ->visible(fn ($record) => in_array($record->status, ['pending', 'verified'], true) && ! $record->academicYear?->terkunci())
+                        ->form([
+                            Forms\Components\Textarea::make('alasan_ditolak')
+                                ->label('Alasan Ditolak')
+                                ->required()
+                                ->rows(3)
+                                ->placeholder('Contoh: Berkas Kartu Keluarga tidak terbaca, silakan unggah ulang.'),
+                        ])
+                        ->requiresConfirmation()
+                        ->action(fn ($record, array $data) => $record->update([
+                            'status' => 'rejected',
+                            'rejected_at' => now(),
+                            'alasan_ditolak' => $data['alasan_ditolak'],
                         ])),
                     Tables\Actions\DeleteAction::make()
                         ->visible(fn ($record) => ! $record->academicYear?->terkunci()),

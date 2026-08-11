@@ -14,12 +14,18 @@ use Illuminate\Support\Str;
 class AgendaResource extends Resource
 {
     protected static ?string $model = Agenda::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-calendar';
-    protected static ?string $navigationGroup  = 'CMS Web Sekolah';
-    protected static ?string $navigationLabel  = 'Agenda Kegiatan';
-    protected static ?string $modelLabel       = 'Agenda';
+
+    protected static ?string $navigationIcon = 'heroicon-o-calendar';
+
+    protected static ?string $navigationGroup = 'CMS Web Sekolah';
+
+    protected static ?string $navigationLabel = 'Agenda Kegiatan';
+
+    protected static ?string $modelLabel = 'Agenda';
+
     protected static ?string $pluralModelLabel = 'Agenda Kegiatan';
-    protected static ?int    $navigationSort   = 4;
+
+    protected static ?int $navigationSort = 4;
 
     public static function form(Form $form): Form
     {
@@ -31,8 +37,7 @@ class AgendaResource extends Resource
                         ->required()
                         ->maxLength(200)
                         ->live(onBlur: true)
-                        ->afterStateUpdated(fn ($state, Forms\Set $set) =>
-                            $set('slug', Str::slug($state))
+                        ->afterStateUpdated(fn ($state, Forms\Set $set) => $set('slug', Str::slug($state))
                         )
                         ->columnSpanFull(),
 
@@ -97,8 +102,15 @@ class AgendaResource extends Resource
             ])
             ->defaultSort('start_date', 'desc')
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->button()
+                    ->color('gray'),
+                Tables\Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->button()
+                    ->color('danger')
+                    ->icon('heroicon-m-trash')
+                    ->requiresConfirmation(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -107,14 +119,17 @@ class AgendaResource extends Resource
             ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListAgendas::route('/'),
+            'index' => Pages\ListAgendas::route('/'),
             'create' => Pages\CreateAgenda::route('/create'),
-            'edit'   => Pages\EditAgenda::route('/{record}/edit'),
+            'edit' => Pages\EditAgenda::route('/{record}/edit'),
         ];
     }
 }

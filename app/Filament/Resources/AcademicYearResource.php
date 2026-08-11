@@ -98,6 +98,37 @@ class AcademicYearResource extends Resource
                 ->columns(2)
                 ->columnSpan(1),
 
+            // Sebelumnya sistem sama sekali tidak punya fitur biaya pendaftaran —
+            // dibuat opsional per tahun ajaran (mati secara default) supaya sekolah
+            // yang tidak memungut biaya tidak perlu mengurus ini sama sekali.
+            Forms\Components\Section::make('Biaya Pendaftaran')
+                ->description('Opsional. Kalau dinyalakan, formulir SPMB publik akan minta bukti transfer sebelum bisa dikirim.')
+                ->schema([
+                    Forms\Components\Toggle::make('wajib_bayar')
+                        ->label('Pungut Biaya Pendaftaran?')
+                        ->live()
+                        ->columnSpanFull(),
+
+                    Forms\Components\TextInput::make('biaya_pendaftaran')
+                        ->label('Nominal Biaya')
+                        ->numeric()
+                        ->prefix('Rp')
+                        ->required(fn (Forms\Get $get) => $get('wajib_bayar'))
+                        ->visible(fn (Forms\Get $get) => $get('wajib_bayar'))
+                        ->columnSpan(1),
+
+                    Forms\Components\Textarea::make('info_rekening')
+                        ->label('Info Rekening/Pembayaran')
+                        ->helperText('Tampil apa adanya di formulir publik — tulis nama bank, nomor rekening, dan atas nama.')
+                        ->placeholder("Contoh:\nBSI 7123456789 a.n. Yayasan Pondok Pesantren Al-Amien")
+                        ->rows(3)
+                        ->required(fn (Forms\Get $get) => $get('wajib_bayar'))
+                        ->visible(fn (Forms\Get $get) => $get('wajib_bayar'))
+                        ->columnSpan(1),
+                ])
+                ->columns(2)
+                ->columnSpanFull(),
+
         ])->columns(2);
     }
 

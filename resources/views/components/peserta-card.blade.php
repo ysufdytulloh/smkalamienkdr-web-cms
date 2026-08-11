@@ -22,6 +22,18 @@
         'rejected' => 'Ditolak',
         default    => null,
     };
+
+    // Warna disamakan urutannya dengan pemetaan status di panel admin
+    // (RegistrantResource: pending=warning, verified=info, accepted=success,
+    // rejected=danger). Situs publik sengaja tidak punya token biru, jadi
+    // "verified" pakai hijau muda supaya tetap beda dari "accepted".
+    $statusClass = match ($status) {
+        'pending'  => 'bg-kuning-500/15 text-kuning-700',
+        'verified' => 'bg-hijau-500/15 text-hijau-600',
+        'accepted' => 'bg-mint-200 text-hutan-600',
+        'rejected' => 'bg-pita-50 text-pita-700',
+        default    => 'bg-mint-200 text-hutan-600',
+    };
 @endphp
 
 <div {{ $attributes->class(['w-full max-w-sm overflow-hidden rounded-card bg-white shadow-float']) }}>
@@ -61,7 +73,7 @@
                     <p class="angka mt-1 font-display text-lg font-extrabold text-hutan-600">{{ $kode ?? 'SMKA-26-####' }}</p>
                 @endif
                 @if($statusLabel)
-                    <x-tag class="mt-2">{{ $statusLabel }}</x-tag>
+                    <span class="mt-2 inline-block rounded-pill px-3 py-1.5 text-xs font-semibold {{ $statusClass }}">{{ $statusLabel }}</span>
                 @endif
             </div>
 

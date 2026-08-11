@@ -102,10 +102,14 @@ class RegistrationWavesRelationManager extends RelationManager
                     ->visible(fn () => ! $tahun->terkunci()),
             ])
             ->actions([
-                Tables\Actions\EditAction::make()
-                    ->visible(fn () => ! $tahun->terkunci()),
-                Tables\Actions\DeleteAction::make()
-                    ->visible(fn () => ! $tahun->terkunci()),
+                // Dibungkus ActionGroup (menu ⋮) supaya gayanya sama dengan tabel
+                // Data Pendaftar dan tabel resource lain, bukan tombol teks lepas.
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\EditAction::make()
+                        ->visible(fn () => ! $tahun->terkunci()),
+                    Tables\Actions\DeleteAction::make()
+                        ->visible(fn () => ! $tahun->terkunci()),
+                ]),
             ])
             ->bulkActions([]);
     }

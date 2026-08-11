@@ -72,7 +72,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('spmb.store') }}" enctype="multipart/form-data" @submit="onSubmit">
+        <form method="POST" action="{{ route('spmb.store') }}" enctype="multipart/form-data" @submit="onSubmit($event)">
             @csrf
             <x-honeypot />
 
@@ -103,24 +103,35 @@
                     <h2 class="mt-3 text-xl">Data diri</h2>
                 </div>
 
+                {{--
+                    Urutan DAN teks label di bawah sengaja disamakan persis (termasuk huruf
+                    kapital) dengan Step 1 "Data Diri Siswa" pada form RegistrantResource di
+                    panel admin — lihat App\Filament\Resources\RegistrantResource::form() —
+                    supaya petugas tidak menemukan sebutan kolom yang berbeda antara yang
+                    diisi calon siswa di sini dan yang mereka lihat di panel.
+                --}}
                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div class="sm:col-span-2">
-                        <label class="input-label">Nama lengkap</label>
-                        <input type="text" name="nama_lengkap" x-model="nama_lengkap" class="input-field" placeholder="Sesuai akta kelahiran">
+                        <label class="input-label">Nama Lengkap Siswa <span class="input-required">*</span></label>
+                        <input type="text" name="nama_lengkap" x-model="nama_lengkap" class="input-field uppercase" placeholder="Sesuai akta kelahiran" oninput="this.value = this.value.toUpperCase()">
                         <p class="input-error" x-show="errors.nama_lengkap" x-text="errors.nama_lengkap" x-cloak></p>
                     </div>
                     <div>
-                        <label class="input-label">Tempat lahir</label>
-                        <input type="text" name="tempat_lahir" x-model="tempat_lahir" class="input-field">
+                        <label class="input-label">NISN</label>
+                        <input type="text" name="nisn" x-model="nisn" class="input-field" maxlength="10" placeholder="Contoh: 0012345678">
+                    </div>
+                    <div>
+                        <label class="input-label">Tempat Lahir <span class="input-required">*</span></label>
+                        <input type="text" name="tempat_lahir" x-model="tempat_lahir" class="input-field uppercase" oninput="this.value = this.value.toUpperCase()">
                         <p class="input-error" x-show="errors.tempat_lahir" x-text="errors.tempat_lahir" x-cloak></p>
                     </div>
                     <div>
-                        <label class="input-label">Tanggal lahir</label>
+                        <label class="input-label">Tanggal Lahir <span class="input-required">*</span></label>
                         <input type="date" name="tanggal_lahir" x-model="tanggal_lahir" class="input-field">
                         <p class="input-error" x-show="errors.tanggal_lahir" x-text="errors.tanggal_lahir" x-cloak></p>
                     </div>
                     <div>
-                        <label class="input-label">Jenis kelamin</label>
+                        <label class="input-label">Jenis Kelamin <span class="input-required">*</span></label>
                         <select name="jenis_kelamin" x-model="jenis_kelamin" class="input-field">
                             <option value="">Pilih</option>
                             <option value="L">Laki-laki</option>
@@ -129,24 +140,15 @@
                         <p class="input-error" x-show="errors.jenis_kelamin" x-text="errors.jenis_kelamin" x-cloak></p>
                     </div>
                     <div>
-                        <label class="input-label">NISN</label>
-                        <input type="text" name="nisn" x-model="nisn" class="input-field" maxlength="10">
+                        <label class="input-label">Anak Ke-</label>
+                        <input type="number" name="anak_ke" x-model="anak_ke" class="input-field" min="1" placeholder="1">
                     </div>
                     <div>
-                        <label class="input-label">Asal sekolah</label>
-                        <input type="text" name="asal_sekolah" x-model="asal_sekolah" class="input-field">
-                        <p class="input-error" x-show="errors.asal_sekolah" x-text="errors.asal_sekolah" x-cloak></p>
-                    </div>
-                    <div>
-                        <label class="input-label">Tahun lulus</label>
-                        <input type="text" name="tahun_lulus" x-model="tahun_lulus" class="input-field" maxlength="4" placeholder="2026">
-                    </div>
-                    <div>
-                        <label class="input-label">NIK</label>
+                        <label class="input-label">NIK Siswa</label>
                         <input type="text" name="nik" x-model="nik" class="input-field" maxlength="16">
                     </div>
                     <div>
-                        <label class="input-label">No. Kartu Keluarga</label>
+                        <label class="input-label">Nomor KK</label>
                         <input type="text" name="no_kk" x-model="no_kk" class="input-field" maxlength="16">
                     </div>
                     <div>
@@ -154,25 +156,34 @@
                         <input type="text" name="no_akta" x-model="no_akta" class="input-field" maxlength="50">
                     </div>
                     <div>
-                        <label class="input-label">Anak ke-</label>
-                        <input type="number" name="anak_ke" x-model="anak_ke" class="input-field" min="1" placeholder="1">
+                        <label class="input-label">Asal SMP/MTs <span class="input-required">*</span></label>
+                        <input type="text" name="asal_sekolah" x-model="asal_sekolah" class="input-field uppercase" oninput="this.value = this.value.toUpperCase()">
+                        <p class="input-error" x-show="errors.asal_sekolah" x-text="errors.asal_sekolah" x-cloak></p>
                     </div>
                     <div>
-                        <label class="input-label">Nomor HP aktif</label>
-                        <input type="text" name="no_hp" x-model="no_hp" class="input-field" placeholder="08xx-xxxx-xxxx">
+                        <label class="input-label">Tahun Lulus</label>
+                        <input type="text" name="tahun_lulus" x-model="tahun_lulus" class="input-field" maxlength="4" placeholder="2026">
+                    </div>
+                    <div>
+                        <label class="input-label">No. HP/WA Siswa <span class="input-required">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-prefix">+62</span>
+                            <input type="text" name="no_hp" x-model="no_hp" class="input-field-plain" placeholder="8xxxxxxxxxx">
+                        </div>
+                        <p class="mt-1.5 text-xs text-muted">Ketik tanpa angka 0 di depan.</p>
                         <p class="input-error" x-show="errors.no_hp" x-text="errors.no_hp" x-cloak></p>
                     </div>
                     <div>
-                        <label class="input-label">Email</label>
+                        <label class="input-label">Email Pendaftar</label>
                         <input type="email" name="email" x-model="email" class="input-field">
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="input-label">Alamat</label>
+                        <label class="input-label">Alamat Siswa (sesuai KK) <span class="input-required">*</span></label>
                         <textarea name="alamat" x-model="alamat" rows="2" class="input-field"></textarea>
                         <p class="input-error" x-show="errors.alamat" x-text="errors.alamat" x-cloak></p>
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="input-label">Prestasi (opsional)</label>
+                        <label class="input-label">Catatan Prestasi (opsional)</label>
                         <textarea name="prestasi" x-model="prestasi" rows="2" class="input-field" placeholder="Prestasi akademik atau non-akademik yang pernah diraih"></textarea>
                     </div>
                 </div>
@@ -185,70 +196,93 @@
                     <h2 class="mt-3 text-xl">Data orang tua / wali</h2>
                 </div>
 
-                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
-                        <label class="input-label">Nama ibu</label>
-                        <input type="text" name="nama_ibu" x-model="nama_ibu" class="input-field">
-                        <p class="input-error" x-show="errors.nama_ibu" x-text="errors.nama_ibu" x-cloak></p>
+                {{--
+                    Dikelompokkan Ibu/Ayah lalu field bersama — sama seperti dua Fieldset
+                    "Data Ibu Kandung" dan "Data Ayah Kandung" pada form RegistrantResource
+                    di panel admin, termasuk urutan nama → NIK → pendidikan → pekerjaan
+                    di dalam masing-masing kelompok.
+                --}}
+                <div class="space-y-5">
+                    <div class="rounded-card border border-line p-5">
+                        <p class="mb-4 text-xs font-bold uppercase tracking-wide text-hutan-600">Data Ibu Kandung</p>
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div>
+                                <label class="input-label">Nama Ibu Kandung <span class="input-required">*</span></label>
+                                <input type="text" name="nama_ibu" x-model="nama_ibu" class="input-field uppercase" oninput="this.value = this.value.toUpperCase()">
+                                <p class="input-error" x-show="errors.nama_ibu" x-text="errors.nama_ibu" x-cloak></p>
+                            </div>
+                            <div>
+                                <label class="input-label">NIK Ibu</label>
+                                <input type="text" name="nik_ibu" x-model="nik_ibu" class="input-field" maxlength="16">
+                            </div>
+                            <div>
+                                <label class="input-label">Pendidikan Ibu</label>
+                                <select name="pendidikan_ibu" x-model="pendidikan_ibu" class="input-field">
+                                    <option value="">Pilih</option>
+                                    @foreach(['SD','SMP','SMA','D3','S1','S2','S3'] as $jenjang)
+                                        <option value="{{ $jenjang }}">{{ $jenjang }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="input-label">Pekerjaan Ibu</label>
+                                <input type="text" name="pekerjaan_ibu" x-model="pekerjaan_ibu" class="input-field">
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <label class="input-label">Nama ayah</label>
-                        <input type="text" name="nama_ayah" x-model="nama_ayah" class="input-field">
-                        <p class="input-error" x-show="errors.nama_ayah" x-text="errors.nama_ayah" x-cloak></p>
+
+                    <div class="rounded-card border border-line p-5">
+                        <p class="mb-4 text-xs font-bold uppercase tracking-wide text-hutan-600">Data Ayah Kandung</p>
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div>
+                                <label class="input-label">Nama Ayah Kandung <span class="input-required">*</span></label>
+                                <input type="text" name="nama_ayah" x-model="nama_ayah" class="input-field uppercase" oninput="this.value = this.value.toUpperCase()">
+                                <p class="input-error" x-show="errors.nama_ayah" x-text="errors.nama_ayah" x-cloak></p>
+                            </div>
+                            <div>
+                                <label class="input-label">NIK Ayah</label>
+                                <input type="text" name="nik_ayah" x-model="nik_ayah" class="input-field" maxlength="16">
+                            </div>
+                            <div>
+                                <label class="input-label">Pendidikan Ayah</label>
+                                <select name="pendidikan_ayah" x-model="pendidikan_ayah" class="input-field">
+                                    <option value="">Pilih</option>
+                                    @foreach(['SD','SMP','SMA','D3','S1','S2','S3'] as $jenjang)
+                                        <option value="{{ $jenjang }}">{{ $jenjang }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="input-label">Pekerjaan Ayah</label>
+                                <input type="text" name="pekerjaan_ayah" x-model="pekerjaan_ayah" class="input-field">
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <label class="input-label">NIK ibu</label>
-                        <input type="text" name="nik_ibu" x-model="nik_ibu" class="input-field" maxlength="16">
-                    </div>
-                    <div>
-                        <label class="input-label">NIK ayah</label>
-                        <input type="text" name="nik_ayah" x-model="nik_ayah" class="input-field" maxlength="16">
-                    </div>
-                    <div>
-                        <label class="input-label">Pendidikan ibu</label>
-                        <select name="pendidikan_ibu" x-model="pendidikan_ibu" class="input-field">
-                            <option value="">Pilih</option>
-                            @foreach(['SD','SMP','SMA','D3','S1','S2','S3'] as $jenjang)
-                                <option value="{{ $jenjang }}">{{ $jenjang }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="input-label">Pendidikan ayah</label>
-                        <select name="pendidikan_ayah" x-model="pendidikan_ayah" class="input-field">
-                            <option value="">Pilih</option>
-                            @foreach(['SD','SMP','SMA','D3','S1','S2','S3'] as $jenjang)
-                                <option value="{{ $jenjang }}">{{ $jenjang }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="input-label">Pekerjaan ibu</label>
-                        <input type="text" name="pekerjaan_ibu" x-model="pekerjaan_ibu" class="input-field">
-                    </div>
-                    <div>
-                        <label class="input-label">Pekerjaan ayah</label>
-                        <input type="text" name="pekerjaan_ayah" x-model="pekerjaan_ayah" class="input-field">
-                    </div>
-                    <div>
-                        <label class="input-label">Nomor HP orang tua</label>
-                        <input type="text" name="no_hp_ortu" x-model="no_hp_ortu" class="input-field" placeholder="08xx-xxxx-xxxx">
-                        <p class="input-error" x-show="errors.no_hp_ortu" x-text="errors.no_hp_ortu" x-cloak></p>
-                    </div>
-                    <div>
-                        <label class="input-label">Penghasilan orang tua</label>
-                        <select name="penghasilan_ortu" x-model="penghasilan_ortu" class="input-field">
-                            <option value="">Pilih</option>
-                            <option value="<500rb">&lt; Rp500rb</option>
-                            <option value="500rb-1jt">Rp500rb &ndash; Rp1jt</option>
-                            <option value="1jt-3jt">Rp1jt &ndash; Rp3jt</option>
-                            <option value=">3jt">&gt; Rp3jt</option>
-                        </select>
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="input-label">Alamat orang tua</label>
-                        <textarea name="alamat_ortu" x-model="alamat_ortu" rows="2" class="input-field"></textarea>
-                        <p class="input-error" x-show="errors.alamat_ortu" x-text="errors.alamat_ortu" x-cloak></p>
+
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div>
+                            <label class="input-label">No. HP Aktif Orang Tua <span class="input-required">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-prefix">+62</span>
+                                <input type="text" name="no_hp_ortu" x-model="no_hp_ortu" class="input-field-plain" placeholder="8xxxxxxxxxx">
+                            </div>
+                            <p class="input-error" x-show="errors.no_hp_ortu" x-text="errors.no_hp_ortu" x-cloak></p>
+                        </div>
+                        <div>
+                            <label class="input-label">Penghasilan Orang Tua</label>
+                            <select name="penghasilan_ortu" x-model="penghasilan_ortu" class="input-field">
+                                <option value="">Pilih</option>
+                                <option value="<500rb">&lt; Rp500rb</option>
+                                <option value="500rb-1jt">Rp500rb &ndash; Rp1jt</option>
+                                <option value="1jt-3jt">Rp1jt &ndash; Rp3jt</option>
+                                <option value=">3jt">&gt; Rp3jt</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="input-label">Alamat Orang Tua/Wali <span class="input-required">*</span></label>
+                            <textarea name="alamat_ortu" x-model="alamat_ortu" rows="2" class="input-field"></textarea>
+                            <p class="input-error" x-show="errors.alamat_ortu" x-text="errors.alamat_ortu" x-cloak></p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -261,14 +295,34 @@
                     <p class="mt-2 text-sm text-muted">Format PDF, JPG, atau PNG. Maksimal 1MB per berkas. Semua berkas bersifat opsional dan bisa disusulkan.</p>
                 </div>
 
+                {{--
+                    Sebelumnya sistem sama sekali tidak punya fitur biaya pendaftaran —
+                    kotak ini cuma muncul kalau tahun ajaran aktif menyalakannya lewat
+                    Pengaturan SPMB > Biaya Pendaftaran. Kalau tidak dinyalakan, blok
+                    ini dan field Bukti Pembayaran di bawah sama sekali tidak tampil.
+                --}}
+                @if($activeYear->wajib_bayar)
+                    <div class="rounded-card border border-kuning-500/50 bg-krem px-5 py-4 text-sm text-ink">
+                        <p class="font-semibold">Pendaftaran ini memerlukan biaya pendaftaran.</p>
+                        <p class="mt-1">
+                            Nominal: <strong>Rp {{ number_format($activeYear->biaya_pendaftaran ?? 0, 0, ',', '.') }}</strong>
+                        </p>
+                        @if($activeYear->info_rekening)
+                            <p class="mt-2 whitespace-pre-line text-muted">{{ $activeYear->info_rekening }}</p>
+                        @endif
+                        <p class="mt-2 text-xs text-muted">Unggah bukti transfer pada bagian "Bukti Pembayaran" di bawah sebelum mengirim formulir.</p>
+                    </div>
+                @endif
+
+                {{-- Urutan dan teks label disamakan persis dengan Section "Verifikasi Berkas Pendaftaran" di panel admin. --}}
                 <div class="space-y-3.5">
                     @foreach([
-                        'doc_kk' => 'Kartu Keluarga',
-                        'doc_akta' => 'Akta Kelahiran',
-                        'doc_ktp_ortu' => 'KTP Orang Tua / Wali',
-                        'doc_foto' => 'Pas Foto (JPG/PNG)',
-                        'doc_skl' => 'Surat Keterangan Lulus',
-                        'doc_dtks' => 'Scan KIP / PKH (jika ada)',
+                        'doc_akta' => '1. AKTA KELAHIRAN',
+                        'doc_kk' => '2. KARTU KELUARGA',
+                        'doc_ktp_ortu' => '3. KTP ORANG TUA',
+                        'doc_foto' => '4. PAS PHOTO',
+                        'doc_skl' => '5. SKL (Surat Keterangan Lulus)',
+                        'doc_dtks' => '6. SCAN KIP/PKH (Jika Ada)',
                     ] as $field => $label)
                         <div x-data="{ filename: '' }" class="flex items-center justify-between gap-4 rounded-card border border-line px-5 py-4">
                             <div class="min-w-0">
@@ -282,7 +336,39 @@
                         </div>
                         @error($field) <p class="input-error">{{ $message }}</p> @enderror
                     @endforeach
+
+                    @if($activeYear->wajib_bayar)
+                        <div x-data="{ filename: '' }" class="flex items-center justify-between gap-4 rounded-card border border-kuning-500/50 bg-krem px-5 py-4">
+                            <div class="min-w-0">
+                                <label for="doc_bukti_bayar" class="text-sm font-medium text-ink">7. BUKTI PEMBAYARAN <span class="input-required">*</span></label>
+                                <p class="truncate text-xs text-muted" x-text="filename || 'Belum ada berkas dipilih'"></p>
+                            </div>
+                            <label class="shrink-0 cursor-pointer rounded-pill border border-line bg-white px-4 py-2 text-[13px] font-medium transition-colors hover:border-hijau-500 hover:text-hijau-500">
+                                Pilih berkas
+                                <input type="file" id="doc_bukti_bayar" name="doc_bukti_bayar" class="sr-only" @change="filename = $event.target.files[0]?.name || ''">
+                            </label>
+                        </div>
+                        @error('doc_bukti_bayar') <p class="input-error">{{ $message }}</p> @enderror
+                    @endif
                 </div>
+
+                {{--
+                    Sebelumnya formulir mengumpulkan data pribadi (NIK, KK, foto KTP
+                    orang tua) tanpa persetujuan eksplisit — halaman kebijakan-privasi
+                    sudah ada tapi tidak pernah ditautkan/diminta konfirmasi di sini.
+                    Cuma gerbang pengiriman, bukan disimpan ke database (tidak ada
+                    kolom buat itu) — cukup memenuhi "diberi tahu dan setuju" sebelum
+                    kirim, bukan buku catatan hukum.
+                --}}
+                <label class="flex items-start gap-3 rounded-card border border-line px-5 py-4">
+                    <input type="checkbox" name="setuju_privasi" x-model="setuju_privasi" value="1" class="mt-0.5 h-4 w-4 shrink-0 rounded border-line text-hijau-500 focus:ring-hijau-500">
+                    <span class="text-sm text-muted">
+                        Saya menyetujui
+                        <a href="{{ route('kebijakan-privasi') }}" target="_blank" class="font-medium text-hijau-600 underline hover:text-hijau-500">Kebijakan Privasi</a>
+                        sekolah dan memberi izin data pada formulir ini diproses untuk keperluan SPMB.
+                    </span>
+                </label>
+                <p class="input-error" x-show="errors.setuju_privasi" x-text="errors.setuju_privasi" x-cloak></p>
             </div>
 
             {{-- Navigasi --}}
@@ -329,6 +415,7 @@ function spmbForm({ programs, initial, initialStep, serverErrors }) {
             return p ? p.code : '';
         },
         kode_pendaftaran: '',
+        setuju_privasi: false,
 
         init() {
             try {
@@ -354,14 +441,18 @@ function spmbForm({ programs, initial, initialStep, serverErrors }) {
             1: ['program_id'],
             2: ['nama_lengkap', 'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin', 'asal_sekolah', 'no_hp', 'alamat'],
             3: ['nama_ibu', 'nama_ayah', 'no_hp_ortu', 'alamat_ortu'],
-            4: [],
+            4: ['setuju_privasi'],
         },
 
         validateStep(step) {
             this.errors = {};
             const required = this.requiredByStep[step] || [];
             required.forEach(field => {
-                if (!this[field]) this.errors[field] = 'Wajib diisi.';
+                if (!this[field]) {
+                    this.errors[field] = field === 'setuju_privasi'
+                        ? 'Anda harus menyetujui kebijakan privasi sebelum mengirim.'
+                        : 'Wajib diisi.';
+                }
             });
             return Object.keys(this.errors).length === 0;
         },
@@ -376,7 +467,17 @@ function spmbForm({ programs, initial, initialStep, serverErrors }) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         },
 
-        onSubmit() {
+        // Langkah 4 tidak lewat next() (itu tombol terakhir, langsung submit) —
+        // makanya validasi centang privasi dicek di sini juga, bukan cuma di
+        // requiredByStep yang biasanya dipakai next(). Tanpa ini, kalau
+        // pengguna belum sempat lihat step lain, checkbox bisa lolos kosong.
+        onSubmit(event) {
+            if (!this.validateStep(4)) {
+                event.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
             localStorage.removeItem(STORAGE_KEY);
         },
     };

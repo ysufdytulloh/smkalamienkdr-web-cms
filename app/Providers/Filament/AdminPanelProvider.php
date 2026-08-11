@@ -2,23 +2,25 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-use Illuminate\Support\HtmlString; // 🌟 PENTING: Untuk merender tag HTML gambar di sidebar
+
+// 🌟 PENTING: Untuk merender tag HTML gambar di sidebar
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -28,8 +30,8 @@ class AdminPanelProvider extends PanelProvider
      */
     public function boot(): void
     {
-        \Filament\Facades\Filament::serving(function () {
-            $panel = \Filament\Facades\Filament::getCurrentPanel();
+        Filament::serving(function () {
+            $panel = Filament::getCurrentPanel();
 
             if ($panel) {
                 foreach ($panel->getNavigationItems() as $item) {
@@ -51,27 +53,38 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login(\App\Filament\Pages\Auth\Login::class)
+            ->login(Login::class)
             ->colors([
                 'primary' => Color::Cyan,
-                'gray'    => Color::Slate,
+                'gray' => Color::Slate,
                 'warning' => Color::Amber,
             ])
             ->font('Plus Jakarta Sans')
-            ->brandName('SMK Al-Amien')
-            ->brandLogo(fn () => view('components.logo'))
-            ->brandLogoHeight('2.8rem')
+            // Dua percobaan brandLogo custom sebelumnya (badge gradasi, lalu wordmark
+            // teks dipaksa warna lewat !important) tetap ditolak pemilik sistem — jadi
+            // dilepas total. Ini pakai rendering bawaan Filament untuk brandName saja
+            // (elemen .fi-logo standar), paling aman karena tidak baku hantam sama
+            // stylesheet Filament sendiri.
+            //
+            // "Kediri" disertakan (bukan cuma "SMK Al-Amien") supaya sama persis
+            // dengan nama yang dipakai situs publik (config/seotools.php) — brandName
+            // ini juga jadi akhiran judul tab peramban lewat override di
+            // resources/views/vendor/filament-panels/components/layout/base.blade.php.
+            ->brandName('SMK Al-Amien Kediri')
+            // Tab peramban admin sebelumnya pakai ikon dunia generik bawaan browser —
+            // tidak ada favicon yang di-set sama sekali di panel ini.
+            ->favicon(asset('images/favicon.ico'))
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
                 NavigationGroup::make()
                     ->label('Master Data')
                     ->icon('heroicon-o-circle-stack')
-                    ->collapsed(false),
+                    ->collapsed(true),
 
                 NavigationGroup::make()
                     ->label('Manajemen SPMB')
                     ->icon('heroicon-o-academic-cap')
-                    ->collapsed(false),
+                    ->collapsed(true),
 
                 NavigationGroup::make()
                     ->label('CMS Web Sekolah')
@@ -137,20 +150,20 @@ class AdminPanelProvider extends PanelProvider
                 in: app_path('Filament/Resources'),
                 for: 'App\\Filament\\Resources'
             )
+            // App\Filament\Pages\Dashboard (bukan Filament\Pages\Dashboard bawaan)
+            // ditemukan otomatis lewat discoverPages di bawah — dia cuma override
+            // label "Dasbor" jadi "Dashboard", rute dan widget tetap warisan bawaan.
             ->discoverPages(
                 in: app_path('Filament/Pages'),
                 for: 'App\\Filament\\Pages'
             )
-            ->pages([
-                Pages\Dashboard::class,
-            ])
+            // Widget "Selamat Datang" (AccountWidget bawaan Filament) sengaja tidak
+            // didaftarkan — cuma kartu sambutan kosong, tidak menampilkan data apa
+            // pun, dan bikin dasbor terasa mengulur sebelum konten yang berguna.
             ->discoverWidgets(
-                in: app_path('Filament/Widgets'), // Keamanan parameter 'in:' terjamin pas
+                in: app_path('Filament/Widgets'),
                 for: 'App\\Filament\\Widgets'
             )
-            ->widgets([
-                Widgets\AccountWidget::class,
-            ])
 
             // ── Middleware ────────────────────────────────────
             ->middleware([

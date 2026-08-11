@@ -13,12 +13,18 @@ use Filament\Tables\Table;
 class AchievementResource extends Resource
 {
     protected static ?string $model = Achievement::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-trophy';
-    protected static ?string $navigationGroup  = 'CMS Web Sekolah';
-    protected static ?string $navigationLabel  = 'Prestasi';
-    protected static ?string $modelLabel       = 'Prestasi';
+
+    protected static ?string $navigationIcon = 'heroicon-o-trophy';
+
+    protected static ?string $navigationGroup = 'CMS Web Sekolah';
+
+    protected static ?string $navigationLabel = 'Prestasi';
+
+    protected static ?string $modelLabel = 'Prestasi';
+
     protected static ?string $pluralModelLabel = 'Prestasi';
-    protected static ?int    $navigationSort   = 2;
+
+    protected static ?int $navigationSort = 2;
 
     public static function form(Form $form): Form
     {
@@ -39,10 +45,10 @@ class AchievementResource extends Resource
                     Forms\Components\Select::make('level')
                         ->label('Tingkat')
                         ->options([
-                            'sekolah'       => 'Sekolah',
-                            'kabupaten'     => 'Kabupaten/Kota',
-                            'provinsi'      => 'Provinsi',
-                            'nasional'      => 'Nasional',
+                            'sekolah' => 'Sekolah',
+                            'kabupaten' => 'Kabupaten/Kota',
+                            'provinsi' => 'Provinsi',
+                            'nasional' => 'Nasional',
                             'internasional' => 'Internasional',
                         ])
                         ->required()
@@ -97,10 +103,10 @@ class AchievementResource extends Resource
                     ->label('Tingkat')
                     ->badge()
                     ->color(fn ($state) => match ($state) {
-                        'nasional'      => 'warning',
+                        'nasional' => 'warning',
                         'internasional' => 'success',
-                        'provinsi'      => 'info',
-                        default         => 'gray',
+                        'provinsi' => 'info',
+                        default => 'gray',
                     }),
                 Tables\Columns\TextColumn::make('year')
                     ->label('Tahun')
@@ -112,8 +118,15 @@ class AchievementResource extends Resource
             ])
             ->defaultSort('year', 'desc')
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->button()
+                    ->color('gray'),
+                Tables\Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->button()
+                    ->color('danger')
+                    ->icon('heroicon-m-trash')
+                    ->requiresConfirmation(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -122,14 +135,17 @@ class AchievementResource extends Resource
             ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListAchievements::route('/'),
+            'index' => Pages\ListAchievements::route('/'),
             'create' => Pages\CreateAchievement::route('/create'),
-            'edit'   => Pages\EditAchievement::route('/{record}/edit'),
+            'edit' => Pages\EditAchievement::route('/{record}/edit'),
         ];
     }
 }

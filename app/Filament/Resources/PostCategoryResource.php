@@ -14,12 +14,18 @@ use Illuminate\Support\Str;
 class PostCategoryResource extends Resource
 {
     protected static ?string $model = PostCategory::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-tag';
-    protected static ?string $navigationGroup  = 'CMS Web Sekolah';
-    protected static ?string $navigationLabel  = 'Kategori Berita';
-    protected static ?string $modelLabel       = 'Kategori';
+
+    protected static ?string $navigationIcon = 'heroicon-o-tag';
+
+    protected static ?string $navigationGroup = 'CMS Web Sekolah';
+
+    protected static ?string $navigationLabel = 'Kategori Berita';
+
+    protected static ?string $modelLabel = 'Kategori';
+
     protected static ?string $pluralModelLabel = 'Kategori Berita';
-    protected static ?int    $navigationSort   = 14;
+
+    protected static ?int $navigationSort = 14;
 
     public static function form(Form $form): Form
     {
@@ -31,8 +37,7 @@ class PostCategoryResource extends Resource
                         ->required()
                         ->maxLength(50)
                         ->live(onBlur: true)
-                        ->afterStateUpdated(fn ($state, Forms\Set $set) =>
-                            $set('slug', Str::slug($state))
+                        ->afterStateUpdated(fn ($state, Forms\Set $set) => $set('slug', Str::slug($state))
                         )
                         ->columnSpan(1),
 
@@ -64,8 +69,15 @@ class PostCategoryResource extends Resource
                     ->alignCenter(),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->button()
+                    ->color('gray'),
+                Tables\Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->button()
+                    ->color('danger')
+                    ->icon('heroicon-m-trash')
+                    ->requiresConfirmation(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -74,14 +86,17 @@ class PostCategoryResource extends Resource
             ]);
     }
 
-    public static function getRelations(): array { return []; }
+    public static function getRelations(): array
+    {
+        return [];
+    }
 
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListPostCategories::route('/'),
+            'index' => Pages\ListPostCategories::route('/'),
             'create' => Pages\CreatePostCategory::route('/create'),
-            'edit'   => Pages\EditPostCategory::route('/{record}/edit'),
+            'edit' => Pages\EditPostCategory::route('/{record}/edit'),
         ];
     }
 }

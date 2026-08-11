@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\AcademicYear;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreRegistrantRequest extends FormRequest
 {
@@ -56,6 +58,20 @@ class StoreRegistrantRequest extends FormRequest
             'doc_foto' => 'nullable|file|mimes:jpg,jpeg,png|max:1024',
             'doc_skl' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:1024',
             'doc_dtks' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:1024',
+
+            // Wajib cuma kalau tahun ajaran aktif menyalakan biaya pendaftaran
+            // (AcademicYear::wajib_bayar) — sengaja query ulang di sini (bukan
+            // dioper dari controller) karena FormRequest divalidasi sebelum
+            // method controller sempat jalan.
+            'doc_bukti_bayar' => [
+                Rule::requiredIf(fn () => (bool) AcademicYear::where('is_active', true)->value('wajib_bayar')),
+                'nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:1024',
+            ],
+
+            // Penjagaan server, bukan cuma JS — kalau JS dimatikan/diakali,
+            // kiriman tanpa centang kebijakan privasi tetap ditolak di sini.
+            // "accepted" bawaan Laravel menerima nilai "1"/"yes"/"on"/true.
+            'setuju_privasi' => 'accepted',
         ];
     }
 
@@ -73,6 +89,8 @@ class StoreRegistrantRequest extends FormRequest
             'nama_ayah' => 'nama ayah',
             'no_hp_ortu' => 'nomor HP orang tua',
             'alamat_ortu' => 'alamat orang tua',
+            'setuju_privasi' => 'persetujuan kebijakan privasi',
+            'doc_bukti_bayar' => 'bukti pembayaran',
         ];
     }
 }
