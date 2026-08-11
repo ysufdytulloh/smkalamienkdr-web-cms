@@ -1,66 +1,106 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SMK Al-Amien Kediri — Situs Sekolah & SPMB
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Situs publik dan sistem penerimaan siswa baru (SPMB) untuk SMK Al-Amien Kediri,
+di bawah naungan Yayasan Pondok Pesantren Al-Amien. Dibangun dengan Laravel 10
+dan panel admin Filament 3.
 
-## About Laravel
+## Yang ada di dalamnya
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Situs publik** — beranda, profil sekolah, jurusan, berita & kegiatan, galeri,
+guru, fasilitas, ekstrakurikuler, prestasi, alumni, agenda, pengumuman, unduhan,
+dan kontak. Seluruh konten dikelola dari panel admin — tidak ada data statis
+yang ditulis di kode.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**SPMB (Penerimaan Siswa Baru)** — formulir pendaftaran daring multi-langkah,
+unggah berkas (KK, akta, KTP orang tua, pas foto, SKL), kartu peserta dengan QR
+code, cek status pendaftaran, dan pengelolaan pendaftar dari panel admin.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Panel admin (Filament)** — kelola seluruh konten situs, kelola tahun
+ajaran & gelombang pendaftaran, verifikasi pendaftar, cetak dokumen (daftar
+hadir, pengumuman kelulusan, kartu peserta massal, formulir per siswa),
+laporan & ekspor data (format Dapodik), serta cadangan data SPMB per tahun
+ajaran.
 
-## Learning Laravel
+## Kesiapan sistem SPMB untuk dipakai bertahun-tahun
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Sistem ini dirancang untuk dipakai berulang setiap tahun ajaran dengan data
+siswa yang berbeda-beda. Sudah diterapkan:
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- Data pendaftar terpisah per tahun ajaran; tahun yang sudah selesai dikunci
+  jadi hanya-baca
+- Dokumen pendaftar (KK, akta, KTP) disimpan di penyimpanan privat, tidak bisa
+  diakses lewat tautan langsung
+- Panel admin dikunci per akun (`is_admin`); tidak ada halaman registrasi
+- Rem anti-bot pada formulir publik (pembatas laju + honeypot)
+- Cadangan data SPMB per tahun ajaran, dengan perintah pemulihan
+- Jejak audit setiap perubahan status pendaftar
+- Hapus data bersifat lunak (soft delete), bisa dipulihkan
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Rancangan lengkap dan alasan tiap keputusan ada di
+[`docs/superpowers/specs/2026-08-11-kesiapan-spmb-multi-tahun-design.md`](docs/superpowers/specs/2026-08-11-kesiapan-spmb-multi-tahun-design.md).
 
-## Laravel Sponsors
+## Tumpukan teknologi
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- PHP 8.1+, Laravel 10
+- Filament 3 (panel admin)
+- Tailwind CSS 3 + Alpine.js (tampilan publik)
+- Vite (build aset)
+- barryvdh/laravel-dompdf + simplesoftwareio/simple-qrcode (cetak PDF & QR)
+- maatwebsite/excel (ekspor data)
+- artesaos/seotools + spatie/laravel-sitemap (SEO & sitemap)
 
-### Premium Partners
+## Menjalankan di lokal
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+npm run build
+php artisan serve
+```
 
-## Contributing
+Untuk pengembangan tampilan dengan hot-reload, jalankan `npm run dev` di
+terminal terpisah.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Membuat akun panel admin
 
-## Code of Conduct
+Tidak ada halaman registrasi — akun admin dibuat lewat perintah:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan spmb:admin admin@sekolah.test --nama="Nama Anda"
+```
 
-## Security Vulnerabilities
+Tanpa `--sandi`, perintah ini membangkitkan sandi acak dan mencetaknya sekali
+di layar.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Perintah artisan khusus proyek ini
 
-## License
+| Perintah | Kegunaan |
+| --- | --- |
+| `spmb:admin {email}` | Membuat atau memulihkan akun panel admin |
+| `spmb:tahun-baru {nama}` | Membuka tahun ajaran baru, mengunci tahun sebelumnya |
+| `spmb:pulihkan-cadangan {zip}` | Memulihkan cadangan data SPMB dari berkas zip |
+| `sitemap:generate` | Membuat ulang `sitemap.xml` (terjadwal harian) |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Menjalankan test
+
+```bash
+php artisan test
+```
+
+## Dokumentasi tambahan
+
+- [`docs/superpowers/specs/`](docs/superpowers/specs) — rancangan teknis dan
+  alasan di balik keputusan desain sistem
+- [`docs/superpowers/plans/`](docs/superpowers/plans) — rencana implementasi
+  per tahap
+
+## Sebelum situs dibuka ke publik
+
+Beberapa hal masih perlu disiapkan pemilik sistem sebelum go-live, dijelaskan
+lengkap di bagian "Daftar periksa sebelum sistem dipakai" pada dokumen
+spesifikasi di atas — di antaranya mematikan mode debug di server produksi,
+mengisi konfigurasi SMTP, dan mengisi konten publik (data guru, berita, galeri,
+dll) yang saat ini masih kosong menunggu diisi dari panel admin.
