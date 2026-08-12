@@ -356,9 +356,13 @@
             @foreach($alumni as $person)
                 <article class="flex w-[300px] shrink-0 flex-col rounded-card border border-line bg-white p-6">
                     <div class="flex items-center gap-3">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mint-200 font-display text-sm font-extrabold text-hutan-600" aria-hidden="true">
-                            {{ Str::upper(Str::substr($person->name, 0, 1)) }}
-                        </span>
+                        @if($person->photo)
+                            <img src="{{ asset('storage/'.$person->photo) }}" alt="Foto {{ $person->name }}" class="h-11 w-11 shrink-0 rounded-full object-cover">
+                        @else
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mint-200 font-display text-sm font-extrabold text-hutan-600" aria-hidden="true">
+                                {{ Str::upper(Str::substr($person->name, 0, 1)) }}
+                            </span>
+                        @endif
                         <div class="min-w-0">
                             <p class="truncate font-display font-bold text-ink">{{ $person->name }}</p>
                             <p class="text-[12.5px] text-muted">
@@ -391,7 +395,10 @@
 
 {{-- ═══════════════════════════════ PRESTASI ═══════════════════════════════ --}}
 @if($achievements->isNotEmpty())
-<section class="zona">
+<section class="zona bg-mint-50">
+    <x-blob warna="kuning" ukuran="360px" posisi="right:-100px;bottom:-60px" />
+    <x-blob warna="hijau" ukuran="300px" posisi="left:-90px;top:0px" />
+
     <div class="section">
         <x-section-head tag="Prestasi">
             <x-slot:title>Catatan <x-coret>Pencapaian</x-coret> Siswa</x-slot:title>
@@ -399,10 +406,11 @@
 
         <div class="mx-auto mt-11 max-w-3xl divide-y divide-line rounded-card border border-line bg-white">
             @foreach($achievements as $achievement)
-                <div class="flex flex-col gap-2 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-start gap-4">
-                        <span class="angka shrink-0 font-display text-sm font-extrabold text-hutan-600">{{ $achievement->year }}</span>
+                        <x-figure :src="$achievement->image" :alt="$achievement->title" ratio="aspect-square" class="w-16 shrink-0" />
                         <div>
+                            <span class="angka font-display text-xs font-extrabold text-hutan-600">{{ $achievement->year }}</span>
                             <p class="font-medium text-ink">{{ $achievement->title }}</p>
                             @if($achievement->student_name)
                                 <p class="text-sm text-muted">{{ $achievement->student_name }}</p>

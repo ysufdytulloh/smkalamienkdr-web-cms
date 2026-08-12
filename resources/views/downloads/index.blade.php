@@ -25,7 +25,6 @@
                                 @if($download->description)
                                     <p class="mt-1 text-sm text-muted">{{ $download->description }}</p>
                                 @endif
-                                <p class="mt-1.5 text-[12.5px] text-muted">{{ $download->download_count }} kali diunduh</p>
                             </div>
                             <x-btn :href="route('downloads.download', $download)" variant="out" sm class="shrink-0 self-start sm:self-auto">Unduh</x-btn>
                         </div>

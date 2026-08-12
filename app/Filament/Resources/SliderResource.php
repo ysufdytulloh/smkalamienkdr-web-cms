@@ -26,6 +26,13 @@ class SliderResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    // Disembunyikan dari navigasi (2026-08-12) — belum ada loop di halaman publik
+    // yang membaca model Slider ini, hero beranda masih gambar statis. Admin bisa
+    // isi banner di sini tapi tidak akan pernah tampil ke pengunjung, jadi
+    // membingungkan kalau tetap muncul di menu. Aktifkan lagi kalau hero beranda
+    // sudah benar-benar dibikin jadi carousel yang membaca data ini.
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function form(Form $form): Form
     {
         return $form

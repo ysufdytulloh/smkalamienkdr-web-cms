@@ -30,7 +30,7 @@
             dan orang tua/wali yang diperlukan untuk proses seleksi dan pendaftaran, antara
             lain: nama lengkap, NIK, NISN, tempat dan tanggal lahir, alamat, nomor telepon,
             email, data sekolah asal, data orang tua/wali (termasuk NIK, pekerjaan, dan
-            penghasilan), serta dokumen pendukung yang diunggah — kartu keluarga, akta
+            penghasilan), serta dokumen pendukung yang diunggah, yaitu kartu keluarga, akta
             kelahiran, KTP orang tua/wali, pas foto, dan surat keterangan lulus.
         </p>
 
