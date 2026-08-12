@@ -12,9 +12,13 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Tahap 2 Batch 6 — kartu peserta massal per jurusan, QR sebagai SVG sebaris (bukan
- * PNG base64) supaya tidak menghabiskan memori dompdf saat mencetak banyak sekaligus.
- * Lihat spesifikasi §2.1.
+ * Tahap 2 Batch 6 — kartu peserta massal per jurusan. Lihat spesifikasi §2.1.
+ *
+ * QR sebelumnya dicoba format SVG sebaris (biar hemat memori dompdf saat
+ * mencetak banyak sekaligus), tapi ternyata tidak ikut tervisualisasikan
+ * saat PDF-nya benar-benar dirender (ketauan pas dites visual, bukan cuma
+ * baca kode) — dibalik ke PNG base64 (2026-08-12), sama seperti kartu
+ * peserta tunggal (card-pdf.blade.php) yang sudah kebukti render benar.
  */
 class KartuMassalTest extends TestCase
 {
@@ -49,7 +53,7 @@ class KartuMassalTest extends TestCase
             ->assertFileDownloaded();
     }
 
-    public function test_qr_dirender_sebagai_svg_bukan_gambar_base64(): void
+    public function test_qr_dirender_sebagai_gambar_base64_bukan_svg(): void
     {
         $tahun = AcademicYear::factory()->create();
         $program = Program::factory()->create();
@@ -60,7 +64,7 @@ class KartuMassalTest extends TestCase
             'pendaftar' => collect([$registrant]),
         ])->render();
 
-        $this->assertStringContainsString('<svg', $html);
-        $this->assertStringNotContainsString('data:image/png;base64', $html);
+        $this->assertStringContainsString('data:image/png;base64', $html);
+        $this->assertStringNotContainsString('<svg', $html);
     }
 }

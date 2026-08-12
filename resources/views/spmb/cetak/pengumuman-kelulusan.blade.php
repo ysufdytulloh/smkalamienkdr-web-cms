@@ -4,16 +4,22 @@
     <meta charset="UTF-8">
     <title>Pengumuman Kelulusan — {{ $tahun->name }}</title>
     <style>
-        body { margin: 24px; font-family: "DejaVu Sans", sans-serif; color: #16241E; font-size: 11px; }
-        h1 { font-size: 13px; text-align: center; text-transform: uppercase; margin: 16px 0 2px 0; }
-        .sub { text-align: center; font-size: 11px; color: #5F7269; margin-bottom: 4px; }
-        .nomor { text-align: center; font-size: 10px; color: #5F7269; margin-bottom: 16px; }
-        h2 { font-size: 11px; background-color: #DCEFE4; color: #0F4C36; padding: 6px 10px; margin: 16px 0 6px 0; }
+        @page { margin: 1.5cm; }
+        body { margin: 0; font-family: "Times New Roman", serif; color: #000000; font-size: 11px; }
+        h1 { font-size: 14px; text-align: center; text-transform: uppercase; margin: 16px 0 2px 0; }
+        .sub { text-align: center; font-size: 12px; margin-bottom: 4px; }
+        .nomor { text-align: center; font-size: 11px; margin-bottom: 16px; }
+        h2 { font-size: 12px; font-weight: bold; background-color: #E5E7EB; color: #000000; padding: 6px 10px; margin: 16px 0 6px 0; border: 1px solid #000000; }
+        {{-- Tabel gaya polos resmi: border hitam solid semua sisi, header abu-abu,
+             teks rata tengah — niru contoh yang dikasih user, bukan gaya web
+             (border tipis hijau + header berwarna). --}}
         table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-        th, td { border: 1px solid #E1EBE5; padding: 6px 8px; text-align: left; }
-        th { background-color: #F2FAF6; font-size: 10px; text-transform: uppercase; color: #5F7269; }
-        .footer { margin-top: 40px; width: 100%; }
-        .footer td { border: none; text-align: center; vertical-align: top; padding-top: 40px; }
+        th, td { border: 1px solid #000000; padding: 6px 8px; text-align: center; }
+        th { background-color: #E5E7EB; color: #000000; font-size: 10px; text-transform: uppercase; font-weight: bold; }
+        .footer { margin-top: 30px; width: 100%; }
+        .footer td { border: none; vertical-align: top; }
+        .footer .blok-ttd { width: 28%; text-align: left; }
+        .footer .nama-ttd { font-weight: bold; text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -51,11 +57,11 @@
 
     <table class="footer">
         <tr>
-            <td style="width: 50%;"></td>
-            <td style="width: 50%;">
+            <td style="width: 72%;"></td>
+            <td class="blok-ttd">
                 Kediri, {{ now()->translatedFormat('d F Y') }}<br>
-                Kepala Sekolah<br><br><br><br>
-                (........................................)
+                Kepala Sekolah,<br><br><br><br>
+                <span class="nama-ttd">{{ \App\Models\SiteSetting::kepalaSekolahTtd() }}</span>
             </td>
         </tr>
     </table>

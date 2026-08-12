@@ -113,7 +113,7 @@ class CetakDokumen extends Page
                     TextInput::make('nomor_surat')
                         ->label('Nomor surat')
                         ->required()
-                        ->placeholder('421.3/xxx/SMKA/2026'),
+                        ->placeholder('114/SMK-AAM/PENG/I/2026'),
                 ])
                 ->action(function (array $data) {
                     $tahun = $this->tahunTerpilih();

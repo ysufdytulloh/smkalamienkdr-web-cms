@@ -5,115 +5,67 @@
     <title>Kartu Peserta {{ $registrant->registration_code }}</title>
     <style>
         {{--
-            dompdf tidak memuat Tailwind — semua gaya di sini sengaja ditulis manual
-            dengan warna heksadesimal yang sama seperti sistem desain web
-            (hutan #0F4C36, kuning #FFC93C, ink #16241E, muted #5F7269, line #E1EBE5)
-            dan font bawaan dompdf (DejaVu Sans / DejaVu Sans Mono), bukan Outfit/Inter Tight.
+            Sebelumnya kartu peserta dicetak di kertas ukuran kecil ala ID card
+            (420x620pt) pakai gaya web (strip hijau tua, rounded corner, chip
+            berwarna) — beda sendiri dari dokumen cetak lain yang sekarang semua
+            A4 + kop resmi + Times New Roman. Direvisi total (2026-08-12) diminta
+            user: "dibuat juga seperti cetak A4, sesuaikan sama yang sudah kita
+            bangun" — jadi sekarang halaman penuh A4, kop di atas, lalu kotak
+            "Kartu Peserta SPMB" bergaya formal (border hitam, bukan warna).
         --}}
-        @page { margin: 0; }
-        body {
-            margin: 0;
-            font-family: "DejaVu Sans", sans-serif;
-            color: #16241E;
+        @page { margin: 1.5cm; }
+        body { margin: 0; font-family: "Times New Roman", serif; color: #000000; font-size: 11.5pt; }
+        h1 { font-size: 13pt; font-weight: bold; text-align: center; text-transform: uppercase; margin: 20pt 0 4pt 0; }
+        .sub { text-align: center; font-size: 11.5pt; margin-bottom: 20pt; }
+
+        .kartu { border: 1.5pt solid #000000; padding: 18pt 20pt; }
+        .kartu-judul {
+            text-align: center; font-size: 12pt; font-weight: bold; text-transform: uppercase;
+            border-bottom: 1px solid #000000; padding-bottom: 8pt; margin-bottom: 12pt;
         }
-        .card {
-            margin: 24px;
-            border: 1px solid #E1EBE5;
-            border-radius: 10px;
-            overflow: hidden;
-        }
-        .strip {
-            background-color: #0A3B2A;
-            color: #ffffff;
-            padding: 14px 20px;
-        }
-        .strip .eyebrow {
-            font-family: "DejaVu Sans Mono", monospace;
-            font-size: 9px;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: #FFC93C;
-        }
-        .strip .year {
-            font-family: "DejaVu Sans Mono", monospace;
-            font-size: 10px;
-            color: #ffffff;
-            float: right;
-        }
-        .body { padding: 20px; }
-        .label {
-            font-family: "DejaVu Sans Mono", monospace;
-            font-size: 8px;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: #5F7269;
-        }
-        .name {
-            font-size: 16px;
-            font-weight: bold;
-            color: #16241E;
-            margin: 3px 0 10px 0;
-        }
-        .chip {
-            display: inline-block;
-            background-color: #DCEFE4;
-            color: #0F4C36;
-            font-size: 10px;
-            font-weight: bold;
-            padding: 4px 10px;
-            border-radius: 20px;
-        }
-        .divider {
-            border-top: 1px dashed #E1EBE5;
-            margin: 16px 0;
-        }
-        table.footer-table { width: 100%; }
-        .kode {
-            font-family: "DejaVu Sans Mono", monospace;
-            font-size: 15px;
-            font-weight: bold;
-            color: #0F4C36;
-        }
-        .status {
-            margin-top: 6px;
-            font-size: 9px;
-            font-weight: bold;
-            color: #0F4C36;
-        }
-        .note {
-            margin: 16px 24px 0 24px;
-            font-size: 9px;
-            color: #5F7269;
-            line-height: 1.5;
-        }
+        table.identitas { width: 100%; border-collapse: collapse; }
+        table.identitas td { padding: 3pt 0; vertical-align: top; font-size: 11.5pt; }
+        table.identitas td.label { width: 140px; }
+        table.identitas td.titik { width: 12px; }
+        table.identitas td.qr { width: 100px; text-align: center; vertical-align: top; }
+
+        .kode { font-size: 13pt; font-weight: bold; margin-top: 4pt; }
+        .status { margin-top: 4pt; font-size: 11pt; font-style: italic; }
+
+        .note { margin-top: 20pt; font-size: 10pt; line-height: 1.5; text-align: justify; }
     </style>
 </head>
 <body>
-    <div class="card">
-        <div class="strip">
-            <span class="eyebrow">Kartu Peserta SPMB</span>
-            <span class="year">{{ $registrant->academicYear?->name }}</span>
-        </div>
-        <div class="body">
-            <div class="label">Nama Lengkap</div>
-            <div class="name">{{ $registrant->nama_lengkap }}</div>
-            <span class="chip">{{ $registrant->program?->name }} &middot; {{ $registrant->program?->code }}</span>
+    @include('spmb.cetak.partials.kop', ['namaSekolah' => \App\Models\SiteSetting::get('nama_sekolah', 'SMK Al-Amien Kediri'), 'alamatSekolah' => \App\Models\SiteSetting::get('address')])
 
-            <div class="divider"></div>
+    <h1>Kartu Peserta SPMB</h1>
+    <div class="sub">Tahun Ajaran {{ $registrant->academicYear?->name }}</div>
 
-            <table class="footer-table">
-                <tr>
-                    <td style="vertical-align: bottom;">
-                        <div class="label">Kode Pendaftaran</div>
-                        <div class="kode">{{ $registrant->registration_code }}</div>
-                        <div class="status">{{ \App\Models\Registrant::statusOptions()[$registrant->status] ?? '' }}</div>
-                    </td>
-                    <td style="width: 100px; text-align: right;">
-                        <img src="data:image/png;base64,{{ $qr }}" width="90" height="90" alt="QR kode pendaftaran">
-                    </td>
-                </tr>
-            </table>
-        </div>
+    <div class="kartu">
+        <div class="kartu-judul">Kartu Peserta Seleksi Penerimaan Murid Baru</div>
+        <table class="identitas">
+            <tr>
+                <td class="label">Nama Lengkap</td>
+                <td class="titik">:</td>
+                <td>{{ $registrant->nama_lengkap }}</td>
+                <td class="qr" rowspan="3">
+                    <img src="data:image/png;base64,{{ $qr }}" width="80" height="80" alt="QR kode pendaftaran">
+                </td>
+            </tr>
+            <tr>
+                <td class="label">Jurusan Pilihan</td>
+                <td class="titik">:</td>
+                <td>{{ $registrant->program?->name }} ({{ $registrant->program?->code }})</td>
+            </tr>
+            <tr>
+                <td class="label">Kode Pendaftaran</td>
+                <td class="titik">:</td>
+                <td>
+                    <div class="kode">{{ $registrant->registration_code }}</div>
+                    <div class="status">{{ \App\Models\Registrant::statusOptions()[$registrant->status] ?? '' }}</div>
+                </td>
+            </tr>
+        </table>
     </div>
 
     <p class="note">

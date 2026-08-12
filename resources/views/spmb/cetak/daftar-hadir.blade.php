@@ -5,15 +5,19 @@
     <title>Daftar Hadir Seleksi — {{ $gelombang->name }}</title>
     <style>
         {{-- dompdf tidak memuat Tailwind — gaya manual, sama palet dengan card-pdf.blade.php. --}}
-        body { margin: 24px; font-family: "DejaVu Sans", sans-serif; color: #16241E; font-size: 11px; }
-        h1 { font-size: 13px; text-align: center; text-transform: uppercase; margin: 16px 0 2px 0; }
-        .sub { text-align: center; font-size: 11px; color: #5F7269; margin-bottom: 16px; }
+        @page { margin: 1.5cm; }
+        body { margin: 0; font-family: "Times New Roman", serif; color: #000000; font-size: 11px; }
+        h1 { font-size: 14px; text-align: center; text-transform: uppercase; margin: 16px 0 2px 0; }
+        .sub { text-align: center; font-size: 12px; margin-bottom: 16px; }
+        {{-- Tabel gaya polos resmi: border hitam solid, header abu-abu, teks
+             rata tengah — niru contoh yang dikasih user. --}}
         table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #E1EBE5; padding: 6px 8px; text-align: left; }
-        th { background-color: #DCEFE4; color: #0F4C36; font-size: 10px; text-transform: uppercase; }
+        th, td { border: 1px solid #000000; padding: 6px 8px; text-align: center; }
+        th { background-color: #E5E7EB; color: #000000; font-size: 10px; text-transform: uppercase; font-weight: bold; }
         .ttd { width: 140px; }
-        .footer { margin-top: 40px; width: 100%; }
-        .footer td { border: none; text-align: center; vertical-align: top; padding-top: 40px; }
+        .footer { margin-top: 30px; width: 100%; }
+        .footer td { border: none; vertical-align: top; }
+        .footer .blok-ttd { width: 28%; text-align: left; }
     </style>
 </head>
 <body>
@@ -51,10 +55,10 @@
 
     <table class="footer">
         <tr>
-            <td style="width: 50%;"></td>
-            <td style="width: 50%;">
+            <td style="width: 72%;"></td>
+            <td class="blok-ttd">
                 Kediri, {{ now()->translatedFormat('d F Y') }}<br>
-                Panitia SPMB<br><br><br><br>
+                Panitia SPMB,<br><br><br><br>
                 (........................................)
             </td>
         </tr>

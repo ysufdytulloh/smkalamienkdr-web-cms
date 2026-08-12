@@ -105,7 +105,7 @@ class ViewRegistrant extends BaseViewRecord
                     TextInput::make('nomor_surat')
                         ->label('Nomor Surat')
                         ->required()
-                        ->placeholder('421.3/xxx/SMKA/2026'),
+                        ->placeholder('114/SMK-AAM/SKD/I/2026'),
                 ])
                 ->action(function (array $data) use ($record) {
                     $pdf = Pdf::loadView('spmb.cetak.surat-diterima', [

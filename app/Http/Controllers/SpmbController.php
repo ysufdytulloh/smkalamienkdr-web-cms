@@ -216,8 +216,11 @@ class SpmbController extends Controller
             QrCode::format('png')->size(240)->margin(1)->errorCorrection('M')->generate($registrant->registration_code)
         );
 
+        // Sebelumnya kertas ukuran kecil ala ID card ([0,0,420,620]) — direvisi
+        // ke A4 penuh (diminta user, konsisten sama dokumen cetak SPMB lainnya
+        // yang semua sudah pakai kop resmi + Times New Roman di kertas A4).
         $pdf = Pdf::loadView('spmb.card-pdf', compact('registrant', 'qr'))
-            ->setPaper([0, 0, 420, 620]); // ukuran kartu ramping, cukup untuk dicetak dan dipotong
+            ->setPaper('a4', 'portrait');
 
         return $pdf->download("kartu-peserta-{$registrant->registration_code}.pdf");
     }

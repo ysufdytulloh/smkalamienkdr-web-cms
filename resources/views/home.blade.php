@@ -119,9 +119,7 @@
                 <img src="{{ asset('images/gedung-sekolah.webp') }}" alt="Gedung SMK Al-Amien Kediri" class="aspect-[4/3.4] w-full object-cover">
             </div>
             <div class="absolute bottom-0 right-0 w-[56%] overflow-hidden rounded-card border-[6px] border-white bg-mint-300">
-                <div class="flex aspect-[4/3] items-center justify-center px-3 text-center">
-                    <span class="text-[11px] font-medium uppercase tracking-[0.06em] text-hutan-600/60">Foto kegiatan</span>
-                </div>
+                <img src="{{ asset('images/tentang-kami.jpg') }}" alt="Kegiatan MPLS SMK Al-Amien Kediri" class="aspect-[4/3] w-full object-cover">
             </div>
             <div class="absolute -bottom-1 left-[8%] rounded-2xl bg-hutan-600 px-5 py-4 shadow-float">
                 <p class="angka font-display text-[1.5rem] font-extrabold leading-none text-kuning-500">{{ $stats['jurusan'] }}</p>

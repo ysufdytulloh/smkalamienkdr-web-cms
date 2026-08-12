@@ -4,21 +4,25 @@
     <meta charset="UTF-8">
     <title>Formulir Pendaftaran — {{ $p->registration_code }}</title>
     <style>
-        body { margin: 24px; font-family: "DejaVu Sans", sans-serif; color: #16241E; font-size: 11px; }
-        h1 { font-size: 13px; text-align: center; text-transform: uppercase; margin: 16px 0 4px 0; }
-        .sub { text-align: center; font-size: 11px; color: #5F7269; margin-bottom: 6px; }
-        .kode { text-align: center; font-family: "DejaVu Sans Mono", monospace; font-size: 13px; font-weight: bold; color: #0F4C36; margin-bottom: 16px; }
+        @page { margin: 1.5cm; }
+        body { margin: 0; font-family: "Times New Roman", serif; color: #000000; font-size: 11.5pt; }
+        h1 { font-size: 13pt; font-weight: bold; text-align: center; text-transform: uppercase; margin: 16pt 0 4pt 0; }
+        .sub { text-align: center; font-size: 11.5pt; margin-bottom: 4pt; }
+        .kode { text-align: center; font-size: 12pt; font-weight: bold; margin-bottom: 14pt; }
+        {{-- Judul bagian gaya polos resmi (abu-abu + border hitam), konsisten sama
+             tabel & header dokumen lain, bukan lagi hijau khas web. --}}
         h2 {
-            font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
-            background-color: #DCEFE4; color: #0F4C36; padding: 5px 10px; margin: 14px 0 8px 0;
+            font-size: 10.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;
+            background-color: #E5E7EB; color: #000000; padding: 5px 10px; margin: 12pt 0 6pt 0;
+            border: 1px solid #000000;
         }
         table { width: 100%; border-collapse: collapse; }
-        td { padding: 4px 0; vertical-align: top; }
-        td.label { width: 34%; color: #5F7269; }
-        td.titik { width: 2%; color: #5F7269; }
-        td.isi { font-weight: bold; }
-        .footer { margin-top: 50px; width: 100%; }
-        .footer td { border: none; text-align: center; vertical-align: top; padding-top: 40px; }
+        td { padding: 3pt 0; vertical-align: top; font-size: 11pt; }
+        td.label { width: 34%; }
+        td.titik { width: 2%; }
+        td.isi { font-weight: normal; }
+        .footer { margin-top: 40pt; width: 100%; }
+        .footer td { border: none; vertical-align: top; font-size: 11.5pt; }
     </style>
 </head>
 <body>
